@@ -272,6 +272,8 @@
   // The last run of the open mission: { r, code }, or null before the first run.
   let lastRun = null;
 
+  const isUi = (o) => !!(o.ui || o.uiSome); // ticked by using the interface rather than by code
+
   // true = met, false = checked and not met, null = not checked yet
   function objectiveStates(m, run = lastRun, ui = uiDone) {
     return m.objectives.map((o) => {
@@ -287,7 +289,7 @@
     $("objectives").innerHTML = m.objectives.length
       ? m.objectives.map((o, i) => {
           const state = states[i] === true ? "pass" : states[i] === false ? "fail" : "";
-          const chip = m.objectives.some((x) => x.ui) ? `<span class="chip">${o.ui ? "Interface" : "Code"}</span>` : "";
+          const chip = m.objectives.some(isUi) ? `<span class="chip">${isUi(o) ? "Interface" : "Code"}</span>` : "";
           return `<li class="${state}"><span class="mark" aria-hidden="true">${state === "pass" ? "✓" : state === "fail" ? "✕" : ""}</span><span class="obj-text">${o.text}${state ? `<span class="sr-only">: ${state === "pass" ? "done" : "not yet"}</span>` : ""}</span>${chip}</li>`;
         }).join("")
       : `<li><span>Free play: there's nothing to complete here.</span></li>`;
@@ -509,7 +511,7 @@
       const states = refreshObjectives();
       if ($("complete").hidden) {
         const left = states.filter((s) => s !== true).length;
-        log(`${states.length - left} of ${states.length} objectives complete.${m.objectives.some((o, i) => o.ui && states[i] !== true) ? " Some objectives tick when you use the interface: see the list on the left." : ""}`, "warn");
+        log(`${states.length - left} of ${states.length} objectives complete.${m.objectives.some((o, i) => isUi(o) && states[i] !== true) ? " Some objectives tick when you use the interface: see the list on the left." : ""}`, "warn");
       }
     };
     if (!r.frames.length) return finish();
