@@ -1,0 +1,5 @@
+analysis/
+.claude/
+.netlify/
+.DS_Store
+.impeccable/

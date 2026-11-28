@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DogCode</title>
+  <meta name="description" content="Learn Python step by step by coding a robotic dog.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="DogCode home">
+      <img src="icon.svg" alt="" width="28" height="28">
+      <span>DogCode</span>
+    </a>
+    <div class="mission-picker">
+      <label for="mission-select" class="sr-only">Mission</label>
+      <select id="mission-select"></select>
+    </div>
+    <div class="run-controls">
+      <button id="run" class="btn btn-run" title="Run (Ctrl/Cmd + Enter)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg>Run</button>
+      <button id="stop" class="btn" disabled title="Stop"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>Stop</button>
+      <button id="reset" class="btn" title="Put the robot back at the start"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a5 5 0 1 1-4.6 3H1.8A6.5 6.5 0 1 0 3.5 3.3V1.5H2v4h4V4H4.5A5 5 0 0 1 8 3z"/></svg>Reset</button>
+      <label class="speed"><span class="sr-only">Playback speed</span>
+        <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+      </label>
+    </div>
+    <div class="file-controls">
+      <button id="tour-top" class="btn btn-ghost" title="Replay the guided tour of the platform">Tour</button>
+      <button id="open-file" class="btn btn-ghost" title="Open a .py file">Open .py</button>
+      <button id="save-file" class="btn btn-ghost" title="Download your code as a .py file">Save .py</button>
+      <input id="file-input" type="file" accept=".py,text/x-python,text/plain" hidden>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Mission information">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tab-mission" aria-controls="panel-mission" aria-selected="true">Mission</button>
+        <button role="tab" id="tab-reference" aria-controls="panel-reference" aria-selected="false">Reference</button>
+        <button role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false">All missions</button>
+      </div>
+      <section id="panel-mission" role="tabpanel" aria-labelledby="tab-mission" class="panel">
+        <p class="eyebrow" id="mission-meta"></p>
+        <h1 id="mission-title"></h1>
+        <button id="tour-btn" class="btn btn-tour" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm-1 3h2v2H7zm0 3h2v4H7z"/></svg>Take the tour
+        </button>
+        <div id="mission-brief" class="prose"></div>
+        <h2 class="panel-heading">Objectives</h2>
+        <ul id="objectives" class="objectives"></ul>
+        <div id="complete" class="complete" hidden>
+          <strong>Mission complete</strong>
+          <button id="next-mission" class="btn btn-run">Next mission</button>
+        </div>
+        <div id="hint-box">
+          <button id="hint-btn" class="btn btn-ghost">Show a hint</button>
+          <ol id="hints" class="hints"></ol>
+        </div>
+      </section>
+      <section id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" class="panel" hidden>
+        <label for="ref-search" class="sr-only">Search commands</label>
+        <input id="ref-search" type="search" placeholder="Search commands…" autocomplete="off">
+        <dl id="reference" class="reference"></dl>
+      </section>
+      <section id="panel-missions" role="tabpanel" aria-labelledby="tab-missions" class="panel" hidden>
+        <h2 class="panel-heading">Badges <span id="badge-count" class="muted"></span></h2>
+        <ul id="badges" class="badges"></ul>
+        <div class="cert-box">
+          <p id="cert-locked" class="muted"></p>
+          <div id="cert-ready" hidden>
+            <p><b>All missions complete!</b> Print your certificate.</p>
+            <label for="cert-name">Name for the certificate</label>
+            <input id="cert-name" type="text" maxlength="60" autocomplete="off" class="text-input">
+            <button id="cert-print" class="btn btn-run">Open certificate</button>
+          </div>
+        </div>
+        <h2 class="panel-heading">Missions</h2>
+        <ol id="mission-list" class="mission-list"></ol>
+      </section>
+    </aside>
+
+    <section class="code-area" aria-label="Code">
+      <div class="editor-tabs"><span class="file-tab">main.py</span><span id="save-state" class="muted"></span><button id="restore" class="btn btn-ghost btn-sm" title="Replace your code with this mission's starter code">Restore starter</button></div>
+      <div id="editor" class="editor"></div>
+      <div class="console">
+        <div class="console-head">
+          <span>Console</span>
+          <button id="clear-console" class="btn btn-ghost btn-sm">Clear</button>
+        </div>
+        <div id="console" class="console-body" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="viewport" aria-label="3D simulator">
+      <canvas id="view" aria-label="3D view of Boolean the robot dog and its surroundings"></canvas>
+      <div class="view-toolbar" role="group" aria-label="Camera">
+        <button data-view="follow" aria-pressed="true">Follow</button>
+        <button data-view="overview" aria-pressed="false">Overview</button>
+        <button data-view="top" aria-pressed="false">Top</button>
+      </div>
+      <div id="scene-name" class="scene-name"></div>
+      <div class="hud" aria-label="Robot telemetry">
+        <div><span>T+</span><b id="hud-t">00:00.0</b></div>
+        <div><span>X</span><b id="hud-x">0.00</b></div>
+        <div><span>Y</span><b id="hud-y">0.00</b></div>
+        <div><span>HDG</span><b id="hud-h">0°</b></div>
+        <div><span>POSE</span><b id="hud-pose">stand</b></div>
+        <div><span>BAT</span><b id="hud-b">100%</b></div>
+      </div>
+      <div id="toast" class="toast" hidden></div>
+      <button id="power-btn" class="power-btn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1h1.5v7h-1.5zM4.2 3.3l1.06 1.06a4.5 4.5 0 1 0 5.48 0L11.8 3.3a6 6 0 1 1-7.6 0z"/></svg>Power on Boolean</button>
+      <div id="callout" class="callout" role="dialog" aria-labelledby="callout-title" hidden>
+        <button id="callout-close" class="callout-close" aria-label="Close">×</button>
+        <h3 id="callout-title"></h3>
+        <p id="callout-text"></p>
+        <code id="callout-code"></code>
+      </div>
+      <div id="loading" class="loading">Loading Python runtime…</div>
+    </section>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babylonjs/7.31.0/babylon.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min/vs/loader.min.js"></script>
+  <script src="missions.js"></script>
+  <script src="sim3d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
