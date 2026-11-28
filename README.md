@@ -8,7 +8,7 @@ Learn Python step by step by coding a robotic dog. Students write real Python in
 - **Boolean's hardware:** a power button (Mission 1 starts switched off), a lidar, camera lenses, a five-light battery gauge, speaker grilles and colour lights, all on the 3D model. Click any part, or its name in Mission 1's spec sheet, to see what it does and its Python command. Reading the lidar shows a red beam; using the camera shows its field of view.
 - **3D simulator:** Babylon.js scenes (robotics lab, obstacle course, warehouse) and an original robot dog model with jointed legs that trot, turn, sit and stand. Follow, overview and top cameras, plus live telemetry.
 - **10 missions** for grades 6–12, each with automatic objective checks and step-by-step hints:
-  1. Boot sequence: `print()` and commands
+  1. Meet Boolean: the platform, `print()` and commands
   2. Status report: variables and f-strings
   3. Drive to the dock: arguments and units
   4. Navigate the lab: turning in degrees
