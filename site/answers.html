@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DogCode Teacher Key</title>
+  <meta name="description" content="Model solutions and objectives for every DogCode mission.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow: auto; display: block; }
+    main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+    .intro { color: var(--muted); }
+    article { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin: 18px 0; }
+    article h2 { margin: 2px 0 6px; font-size: 18px; }
+    article h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 16px 0 6px; }
+    article ul { margin: 0; padding-left: 20px; }
+    @media print { .topbar { display: none; } article { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28"><span>DogCode</span></a>
+    <span class="muted">Teacher key</span>
+    <div class="file-controls"><button class="btn btn-ghost" onclick="print()">Print</button><a class="btn btn-ghost" href="./">Back to DogCode</a></div>
+  </header>
+  <main>
+    <h1>Teacher key</h1>
+    <p class="intro">One model solution for each mission. Other correct answers exist: a mission is complete whenever every objective is met. Hints show students these ideas step by step.</p>
+    <div id="key"></div>
+  </main>
+  <script src="missions.js"></script>
+  <script>
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    document.getElementById("key").innerHTML = DOGCODE.MISSIONS.map((m, i) => `
+      <article>
+        <p class="eyebrow">Mission ${i + 1} · ${esc(DOGCODE.SCENES[m.scene].name)}</p>
+        <h2>${esc(m.title)}</h2>
+        <p class="muted">Concept: ${esc(m.concept)}</p>
+        <h3>Objectives</h3>
+        <ul>${m.objectives.map((o) => `<li>${o.text}</li>`).join("")}</ul>
+        <h3>Model solution</h3>
+        <pre><code>${esc(m.solution)}</code></pre>
+        <h3>Hints students can reveal</h3>
+        <ol>${m.hints.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+      </article>`).join("");
+  </script>
+</body>
+</html>

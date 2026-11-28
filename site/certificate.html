@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DogCode Certificate</title>
+  <meta name="description" content="Certificate of completion for the DogCode Python missions.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow: auto; display: block; }
+    main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+    .cert { background: #fff; color: #1b2128; border: 1px solid #d5dbe1; border-radius: 12px; padding: 48px 40px; text-align: center; position: relative; overflow: hidden; }
+    .cert::before { content: ""; position: absolute; inset: 12px; border: 2px solid #0a7ea4; border-radius: 8px; pointer-events: none; }
+    .cert img { width: 64px; height: 64px; border-radius: 14px; }
+    .cert .kicker { margin: 16px 0 0; font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #0a7ea4; }
+    .cert h1 { margin: 6px 0 24px; font-size: clamp(26px, 5vw, 40px); letter-spacing: -0.01em; }
+    .cert .name { font-size: clamp(24px, 5vw, 36px); font-weight: 700; border-bottom: 2px solid #1b2128; display: inline-block; padding: 0 24px 4px; min-width: 50%; }
+    .cert .body { max-width: 560px; margin: 20px auto 0; color: #3a434d; font-size: 15px; }
+    .cert ul { list-style: none; padding: 0; margin: 20px auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 640px; }
+    .cert li { font-size: 12px; font-weight: 600; border: 1px solid #b9c4cf; border-radius: 999px; padding: 3px 10px; color: #3a434d; }
+    .cert .date { margin-top: 28px; color: #5d6874; font-size: 13px; }
+    .notice { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+    @media print { .topbar, .notice { display: none; } main { padding: 0; } .cert { border: 0; } @page { size: landscape; margin: 12mm; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28"><span>DogCode</span></a>
+    <span class="muted">Certificate</span>
+    <div class="file-controls"><button class="btn btn-run" id="print" onclick="print()">Print</button><a class="btn btn-ghost" href="./">Back to DogCode</a></div>
+  </header>
+  <main>
+    <p id="notice" class="notice" hidden></p>
+    <section class="cert" id="cert" aria-label="Certificate of completion">
+      <img src="icon.svg" alt="">
+      <p class="kicker">Certificate of completion</p>
+      <h1>DogCode: Python with Boolean</h1>
+      <div class="name" id="name"></div>
+      <p class="body">has programmed Boolean the robot dog through all ten DogCode missions, using Python to control movement, read sensors, make decisions with conditions and loops, and organise code with functions and lists.</p>
+      <ul id="skills"></ul>
+      <p class="date" id="date"></p>
+    </section>
+  </main>
+  <script src="missions.js"></script>
+  <script>
+    const get = (k, d) => { try { const v = localStorage.getItem("dogcode2:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+    const done = new Set(get("done", []));
+    const missions = DOGCODE.MISSIONS;
+    const finished = missions.filter((m) => done.has(m.id));
+    document.getElementById("name").textContent = get("certName", "") || "Your name";
+    document.getElementById("skills").innerHTML = "";
+    for (const m of missions) {
+      const li = document.createElement("li"); li.textContent = m.badge; document.getElementById("skills").append(li);
+    }
+    document.getElementById("date").textContent = new Date().toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+    if (finished.length < missions.length) {
+      document.getElementById("cert").hidden = true;
+      document.getElementById("print").hidden = true;
+      const n = document.getElementById("notice");
+      n.hidden = false;
+      n.textContent = `Complete all ${missions.length} missions to unlock your certificate. You've finished ${finished.length} so far.`;
+    }
+  </script>
+</body>
+</html>
