@@ -59,7 +59,7 @@
       ? { workspaceBackgroundColour: "#0f151c", toolboxBackgroundColour: "#131920", toolboxForegroundColour: "#e6edf3", flyoutBackgroundColour: "#1a2129", flyoutForegroundColour: "#e6edf3", flyoutOpacity: 0.95, scrollbarColour: "#2a333d", insertionMarkerColour: "#ffffff" }
       : { workspaceBackgroundColour: "#f6f8fa", toolboxBackgroundColour: "#ffffff", flyoutBackgroundColour: "#eef1f4", flyoutOpacity: 0.95, scrollbarColour: "#c4ccd4" },
   });
-  const OPTIONS = { theme, renderer: "zelos", sounds: false };
+  const OPTIONS = { theme, renderer: "zelos", sounds: false, media: "https://unpkg.com/blockly@11.2.1/media/" };
 
   const parse = (json) => { try { return JSON.parse(json); } catch { return {}; } };
   const toPython = (ws) => py.workspaceToCode(ws);

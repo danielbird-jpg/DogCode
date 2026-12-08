@@ -331,6 +331,7 @@
     hintsShown = 0; $("hints").innerHTML = "";
     $("hint-box").hidden = !m.hints.length;
     $("hint-btn").disabled = false;
+    $("hint-btn").textContent = "Show a hint";
     if (BLOCKS) { BLOCKS.show(usesBlocks(m)); document.body.classList.toggle("blocks-mode", usesBlocks(m)); }
     ed().set(store.get("code:" + m.id, m.starter));
     ed().clearMarks();
@@ -552,7 +553,7 @@
   $("mission-select").onchange = (e) => openMission(+e.target.value);
   $("mission-list").onclick = (e) => { const b = e.target.closest("button"); if (b) { openMission(+b.dataset.i); selectTab("tab-mission"); } };
   $("next-mission").onclick = () => openMission(current + 1);
-  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !editor.impl) { e.preventDefault(); run(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && (!editor.impl || usesBlocks(ALL[current]))) { e.preventDefault(); run(); } });
 
   // ---------- tabs ----------
   function selectTab(id) {
