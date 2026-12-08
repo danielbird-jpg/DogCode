@@ -1,12 +1,13 @@
 (function () {
-  const { MISSIONS, SANDBOX, API, sceneFor } = window.DOGCODE;
+  const { MISSIONS, SANDBOX, API, sceneFor, storePrefix = "dogcode2:", certificate = "certificate.html" } = window.DOGCODE;
+  const BLOCKS = window.DOGBLOCKS; // block editor, only on blocks.html
   const ALL = [...MISSIONS, SANDBOX];
   const $ = (id) => document.getElementById(id);
   const MONACO = "https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min";
   const RUN_TIMEOUT_MS = 15000;
   const store = {
-    get(k, d) { try { const v = localStorage.getItem("dogcode2:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem("dogcode2:" + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
+    get(k, d) { try { const v = localStorage.getItem(storePrefix + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(storePrefix + k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const fmtTime = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${(t % 60).toFixed(1).padStart(4, "0")}`;
@@ -96,8 +97,13 @@
     });
   }
 
+  // Block missions keep their blocks as the source and run the Python made from them.
+  const usesBlocks = (m) => !!BLOCKS && !m.python;
+  const ed = () => (usesBlocks(ALL[current]) ? BLOCKS : editor);
+  const pythonOf = (m, src) => (usesBlocks(m) ? BLOCKS.toPython(src) : src);
+
   function saveCode() {
-    store.set("code:" + ALL[current].id, editor.get());
+    store.set("code:" + ALL[current].id, ed().get());
     $("save-state").textContent = "Saved in this browser";
   }
 
@@ -258,7 +264,7 @@
   }
   $("cert-name").value = store.get("certName", "");
   $("cert-name").oninput = (e) => store.set("certName", e.target.value.slice(0, 60));
-  $("cert-print").onclick = () => window.open("certificate.html", "_blank", "noopener");
+  $("cert-print").onclick = () => window.open(certificate, "_blank", "noopener");
 
   function renderMissionPicker() {
     renderBadges();
@@ -325,8 +331,9 @@
     hintsShown = 0; $("hints").innerHTML = "";
     $("hint-box").hidden = !m.hints.length;
     $("hint-btn").disabled = false;
-    editor.set(store.get("code:" + m.id, m.starter));
-    editor.clearMarks();
+    if (BLOCKS) { BLOCKS.show(usesBlocks(m)); document.body.classList.toggle("blocks-mode", usesBlocks(m)); }
+    ed().set(store.get("code:" + m.id, m.starter));
+    ed().clearMarks();
     $("save-state").textContent = "";
     $("console").innerHTML = "";
     const scene = sceneFor(m);
@@ -439,7 +446,7 @@
       const pop = document.createElement("div"); pop.className = "predict-pop";
       pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "predict-title");
       pop.innerHTML = `<p class="tour-count">Predict, then run</p><h2 id="predict-title">${esc(m.predict.q)}</h2>
-        <pre><code>${esc(m.starter.trim())}</code></pre>
+        <pre><code>${esc(pythonOf(m, m.starter).trim())}</code></pre>
         <fieldset><legend class="sr-only">Your prediction</legend>${m.predict.options.map((o, i) => `<label><input type="radio" name="predict" value="${i}"><span>${esc(o)}</span></label>`).join("")}</fieldset>
         <div class="tour-actions"><button class="btn btn-ghost" data-p="skip">Skip</button><span></span><button class="btn btn-run" data-p="go" disabled>Run and check</button></div>`;
       document.body.append(back, pop);
@@ -466,7 +473,7 @@
 
   async function run() {
     if (running) return;
-    const m = ALL[current], code = editor.get();
+    const m = ALL[current], src = ed().get(), code = pythonOf(m, src);
     if (!viewer.powered) {
       log("Boolean is switched off.", "warn");
       logHtml(`<span class="coach-label">How to fix it</span> Click the glowing red <b>power button</b> on Boolean's back in the 3D view (or the <b>Power on</b> button below it), then press Run again.`, "coach");
@@ -474,13 +481,13 @@
       return;
     }
     let prediction = null;
-    if (m.predict && !store.get("predicted:" + m.id, false) && code.trim() === m.starter.trim()) {
+    if (m.predict && !store.get("predicted:" + m.id, false) && src.trim() === m.starter.trim()) {
       prediction = await askPrediction(m);
       store.set("predicted:" + m.id, true);
       if (running) return;
     }
     saveCode();
-    editor.clearMarks();
+    ed().clearMarks();
     $("console").innerHTML = "";
     lastRun = null;
     $("complete").hidden = true;
@@ -498,7 +505,7 @@
         const tip = coach(r.error, code);
         if (tip) logHtml(`<span class="coach-label">How to fix it</span> ${tip}`, "coach");
         const line = +(r.error.match(/line (\d+)/) || [])[1];
-        editor.markError(line, r.error.replace(/^main\.py, line \d+: /, "") + (tip ? "\n\nHow to fix it: " + tip.replace(/<[^>]+>/g, "") : ""));
+        ed().markError(line, r.error.replace(/^main\.py, line \d+: /, "") + (tip ? "\n\nHow to fix it: " + tip.replace(/<[^>]+>/g, "") : ""));
       } else {
         log(`Program finished in ${fmtTime(r.final.t)} of simulated time.`, "sys");
       }
@@ -534,8 +541,8 @@
   }
 
   $("restore").onclick = () => {
-    if (editor.get().trim() !== ALL[current].starter.trim() && !confirm("Replace your code with the starter code? Your current code will be lost unless you save it first.")) return;
-    editor.set(ALL[current].starter);
+    if (ed().get().trim() !== ALL[current].starter.trim() && !confirm("Replace your code with the starter code? Your current code will be lost unless you save it first.")) return;
+    ed().set(ALL[current].starter);
     saveCode();
   };
   $("run").onclick = run;
@@ -595,7 +602,7 @@
 
   // ---------- files ----------
   $("save-file").onclick = () => {
-    const blob = new Blob([editor.get()], { type: "text/x-python" });
+    const blob = new Blob([pythonOf(ALL[current], ed().get())], { type: "text/x-python" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `dogcode-${ALL[current].id}.py`;
@@ -607,6 +614,7 @@
     const f = e.target.files[0];
     if (!f) return;
     if (f.size > 200000) { log("That file is too large to be a DogCode program.", "err"); return; }
+    if (usesBlocks(ALL[current])) { log("Block missions can't open .py files. Open it in a Python mission, or in DogCode.", "err"); e.target.value = ""; return; }
     editor.set(await f.text());
     saveCode();
     log(`Opened ${f.name}`, "sys");
@@ -718,10 +726,11 @@
   // ---------- start ----------
   renderReference();
   startWorker();
+  if (BLOCKS) BLOCKS.onChange = saveCode;
   initMonaco().then(() => {
     openMission(Math.min(+store.get("current", 0) || 0, ALL.length - 1));
     if (location.search.includes("selftest")) selfTest();
-    else if (current === 0 && !store.get("tourSeen", false)) setTimeout(startTour, 600); // first visit
+    else if (ALL[current].tour && !store.get("tourSeen", false)) setTimeout(startTour, 600); // first visit
   });
 
   // Open with ?selftest: every solution must meet all objectives; no starter may.
@@ -729,15 +738,15 @@
     const fails = [];
     for (const m of MISSIONS) {
       for (const [label, code, want] of [["solution", m.solution, true], ["starter", m.starter, false]]) {
-        const r = resultFor(await simulate(code, sceneFor(m)));
+        const r = resultFor(await simulate(pythonOf(m, code), sceneFor(m)));
         // a finished solution assumes every interface step was done; a starter assumes none were
         const ui = new Set(want ? m.objectives.flatMap((o) => o.ui || o.uiSome?.keys || []) : []);
-        const states = objectiveStates(m, { r, code }, ui);
+        const states = objectiveStates(m, { r, code: pythonOf(m, code) }, ui);
         const ok = !r.error && states.every((s) => s === true);
         if (ok !== want) fails.push(`${m.id} ${label}: ${want ? "should pass" : "should not pass"}${r.error ? ` (${r.error})` : ""} ${want ? JSON.stringify(states) : ""}`);
       }
     }
-    const sb = resultFor(await simulate(SANDBOX.starter, sceneFor(SANDBOX)));
+    const sb = resultFor(await simulate(pythonOf(SANDBOX, SANDBOX.starter), sceneFor(SANDBOX)));
     if (sb.error) fails.push("sandbox starter errors: " + sb.error);
     const msg = fails.length ? "SELFTEST FAIL\n" + fails.join("\n") : `SELFTEST PASS (${MISSIONS.length} missions + sandbox)`;
     console.log(msg);

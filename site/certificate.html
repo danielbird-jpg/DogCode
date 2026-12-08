@@ -45,10 +45,21 @@
     </section>
   </main>
   <script src="missions.js"></script>
+  <script src="blocks-missions.js"></script>
   <script>
-    const get = (k, d) => { try { const v = localStorage.getItem("dogcode2:" + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+    // ?blocks: the DogCodeBlocks certificate
+    const blocks = new URLSearchParams(location.search).has("blocks");
+    const prefix = blocks ? DOGCODE.BLOCKS.storePrefix : "dogcode2:";
+    if (blocks) {
+      document.title = "DogCodeBlocks Certificate";
+      document.querySelector("h1").textContent = "DogCodeBlocks: from blocks to Python";
+      document.querySelector(".cert .body").textContent = "has programmed Boolean the robot dog through all eight DogCodeBlocks missions, building programs with blocks and then typing them in Python, using sequences, loops, sensors and decisions.";
+      document.querySelector(".brand span").textContent = "DogCodeBlocks";
+      document.querySelectorAll('a[href="./"]').forEach((a) => { a.href = "blocks.html"; if (a.classList.contains("btn")) a.textContent = "Back to DogCodeBlocks"; });
+    }
+    const get = (k, d) => { try { const v = localStorage.getItem(prefix + k); return v === null ? d : JSON.parse(v); } catch { return d; } };
     const done = new Set(get("done", []));
-    const missions = DOGCODE.MISSIONS;
+    const missions = blocks ? DOGCODE.BLOCKS.MISSIONS : DOGCODE.MISSIONS;
     const finished = missions.filter((m) => done.has(m.id));
     document.getElementById("name").textContent = get("certName", "") || "Your name";
     document.getElementById("skills").innerHTML = "";
