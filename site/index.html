@@ -18,7 +18,7 @@
       <span>DogCode</span>
     </a>
     <div class="mission-picker">
-      <label for="mission-select" class="sr-only">Mission</label>
+      <label for="mission-select" class="sr-only">Challenge</label>
       <select id="mission-select"></select>
     </div>
     <div class="run-controls">
@@ -39,11 +39,11 @@
   </header>
 
   <div class="workspace">
-    <aside class="sidebar" aria-label="Mission information">
+    <aside class="sidebar" aria-label="Challenge information">
       <div class="tabs" role="tablist">
-        <button role="tab" id="tab-mission" aria-controls="panel-mission" aria-selected="true">Mission</button>
+        <button role="tab" id="tab-mission" aria-controls="panel-mission" aria-selected="true">Challenge</button>
         <button role="tab" id="tab-reference" aria-controls="panel-reference" aria-selected="false">Reference</button>
-        <button role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false">All missions</button>
+        <button role="tab" id="tab-missions" aria-controls="panel-missions" aria-selected="false">All challenges</button>
       </div>
       <section id="panel-mission" role="tabpanel" aria-labelledby="tab-mission" class="panel">
         <p class="eyebrow" id="mission-meta"></p>
@@ -55,8 +55,8 @@
         <h2 class="panel-heading">Objectives</h2>
         <ul id="objectives" class="objectives"></ul>
         <div id="complete" class="complete" hidden>
-          <strong>Mission complete</strong>
-          <button id="next-mission" class="btn btn-run">Next mission</button>
+          <strong>Challenge complete</strong>
+          <button id="next-mission" class="btn btn-run">Next challenge</button>
         </div>
         <div id="hint-box">
           <button id="hint-btn" class="btn btn-ghost">Show a hint</button>
@@ -74,19 +74,19 @@
         <div class="cert-box">
           <p id="cert-locked" class="muted"></p>
           <div id="cert-ready" hidden>
-            <p><b>All missions complete!</b> Print your certificate.</p>
+            <p><b>All challenges complete!</b> Print your certificate.</p>
             <label for="cert-name">Name for the certificate</label>
             <input id="cert-name" type="text" maxlength="60" autocomplete="off" class="text-input">
             <button id="cert-print" class="btn btn-run">Open certificate</button>
           </div>
         </div>
-        <h2 class="panel-heading">Missions</h2>
+        <h2 class="panel-heading">Challenges</h2>
         <ol id="mission-list" class="mission-list"></ol>
       </section>
     </aside>
 
     <section class="code-area" aria-label="Code">
-      <div class="editor-tabs"><span class="file-tab">main.py</span><span id="save-state" class="muted"></span><button id="restore" class="btn btn-ghost btn-sm" title="Replace your code with this mission's starter code">Restore starter</button></div>
+      <div class="editor-tabs"><span class="file-tab">main.py</span><span id="save-state" class="muted"></span><button id="restore" class="btn btn-ghost btn-sm" title="Replace your code with this challenge's starter code">Restore starter</button></div>
       <div id="editor" class="editor"></div>
       <div class="console">
         <div class="console-head">
@@ -114,12 +114,12 @@
         <div><span>BAT</span><b id="hud-b">100%</b></div>
       </div>
       <div id="toast" class="toast" hidden></div>
-      <button id="power-btn" class="power-btn" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7.25 1h1.5v7h-1.5zM4.2 3.3l1.06 1.06a4.5 4.5 0 1 0 5.48 0L11.8 3.3a6 6 0 1 1-7.6 0z"/></svg>Power on Boolean</button>
       <div id="callout" class="callout" role="dialog" aria-labelledby="callout-title" hidden>
         <button id="callout-close" class="callout-close" aria-label="Close">×</button>
         <h3 id="callout-title"></h3>
         <p id="callout-text"></p>
         <code id="callout-code"></code>
+        <button id="callout-power" class="btn btn-sm" hidden></button>
       </div>
       <div id="loading" class="loading">Loading Python runtime…</div>
     </section>

@@ -80,7 +80,7 @@
     },
     markError(line) { errLine = line || 0; errCode = api.python(); render(); $("py-preview").querySelector(".err")?.scrollIntoView({ block: "nearest" }); },
     clearMarks() { if (errLine) { errLine = 0; render(); } },
-    // Block missions show the blocks and their Python; Python missions show the text editor.
+    // Block challenges show the blocks and their Python; Python challenges show the text editor.
     show(blocks) {
       $("blockly").hidden = $("py-pane").hidden = !blocks;
       $("editor").hidden = blocks;

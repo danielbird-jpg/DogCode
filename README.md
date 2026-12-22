@@ -5,9 +5,9 @@ Learn Python step by step by coding a robotic dog. Students write real Python in
 ## What's in it
 
 - **Coding environment:** Monaco editor (the editor from VS Code) with Python highlighting and autocomplete for the dog's commands, a console with simulated timestamps, red underlines on the line that caused an error, and Run / Stop / Reset with playback speed.
-- **Boolean's hardware:** a power button (Mission 1 starts switched off), a lidar, camera lenses, a five-light battery gauge, speaker grilles and colour lights, all on the 3D model. Click any part, or its name in Mission 1's spec sheet, to see what it does and its Python command. Reading the lidar shows a red beam; using the camera shows its field of view.
+- **Boolean's hardware:** a power button (Challenge 1 starts switched off; click the button on Boolean's back to switch it on or off at any time), a lidar, camera lenses, a five-light battery gauge, speaker grilles and colour lights, all on the 3D model. Click any part, or its name in Challenge 1's spec sheet, to see what it does and its Python command. Reading the lidar shows a red beam; using the camera shows its field of view.
 - **3D simulator:** Babylon.js scenes (robotics lab, obstacle course, warehouse) and an original robot dog model with jointed legs that trot, turn, sit and stand. Follow, overview and top cameras, plus live telemetry.
-- **10 missions** for grades 6–12, each with automatic objective checks and step-by-step hints:
+- **10 challenges** for grades 6–12, each with automatic objective checks and step-by-step hints:
   1. Meet Boolean: the platform, `print()` and commands
   2. Status report: variables and f-strings
   3. Drive to the dock: arguments and units
@@ -18,17 +18,17 @@ Learn Python step by step by coding a robotic dog. Students write real Python in
   8. Find the ball: camera, conditions and return values
   9. Loading bay run: functions
   10. Delivery route: lists and tuples
-- **Meet Boolean:** Mission 1 introduces Boolean the robot dog with a spec sheet and a 15-step guided tour of the platform (it starts on a student's first visit; the **Tour** button replays it). Its objectives have students use the camera views and the Reference as well as write code.
+- **Meet Boolean:** Challenge 1 introduces Boolean the robot dog with a spec sheet and a 15-step guided tour of the platform (it starts on a student's first visit; the **Tour** button replays it). Its objectives have students use the camera views and the Reference as well as write code.
 - **Confidence boosters:**
   - *Error coach:* a plain-English "How to fix it" note beside each Python error (missing colons, indentation, typos with "Did you mean…?", joining text and numbers, collisions, endless loops).
   - *Insert buttons* in the Reference drop each example into the editor with the right indentation.
-  - *Predict, then run:* one quick question about the starter code before a mission's first run, with feedback afterwards.
-  - *Badges* for each mission, and a printable certificate (`certificate.html`) after all ten.
-  - *Restore starter* puts a mission's starter code back.
+  - *Predict, then run:* one quick question about the starter code before a challenge's first run, with feedback afterwards.
+  - *Badges* for each challenge, and a printable certificate (`certificate.html`) after all ten.
+  - *Restore starter* puts a challenge's starter code back.
 - **Sandbox** scene with no objectives.
 - **Reference** panel listing every command, with search.
 - **Open / Save .py** so students can hand in work.
-- **Teacher key** (`answers.html`): objectives, model solutions and hints for every mission, printable. It isn't linked from the student page; share the address with teachers directly.
+- **Teacher key** (`answers.html`): objectives, model solutions and hints for every challenge, printable. It isn't linked from the student page; share the address with teachers directly.
 
 Progress and code are saved in the student's browser.
 
@@ -36,7 +36,7 @@ Progress and code are saved in the student's browser.
 
 `blocks.html` is a block-based version for students who are new to coding (grades 6–8). They build programs from Blockly blocks, see the Python each block makes, and then type Python themselves. It uses the same simulator, console, objectives and badges as DogCode.
 
-- **8 missions:** six built with blocks, then two typed in Python:
+- **8 challenges:** six built with blocks, then two typed in Python:
   1. Wake up, Boolean: blocks run in order
   2. Charge up: numbers in blocks
   3. Turn the corner: turning left and right
@@ -51,9 +51,9 @@ Progress and code are saved in the student's browser.
 - **Open in Python** copies the blocks' Python into DogCode's Free play and opens DogCode. Students who already have their own code in Free play are asked before it is replaced.
 - **Save .py** downloads the Python the blocks make.
 - **Teacher key** (`blocks-answers.html`): objectives, each solution as blocks and as Python, and hints. Not linked from the student page.
-- **Certificate:** `certificate.html?blocks` after all eight missions.
+- **Certificate:** `certificate.html?blocks` after all eight challenges.
 
-DogCode and DogCodeBlocks link to each other in the top bar. Blocks progress is saved separately (`dogblocks1:` in localStorage). Missions are in `blocks-missions.js`; the blocks, their Python and the block editor are in `blocks.js`. Blockly 11.2.1 loads from unpkg. Add `?selftest` to `blocks.html` to check every mission's solution and starter.
+DogCode and DogCodeBlocks link to each other in the top bar. Blocks progress is saved separately (`dogblocks1:` in localStorage). Challenges are in `blocks-missions.js`; the blocks, their Python and the block editor are in `blocks.js`. Blockly 11.2.1 loads from unpkg. Add `?selftest` to `blocks.html` to check every challenge's solution and starter.
 
 ## The dog's commands
 
@@ -79,7 +79,7 @@ DogCode and DogCodeBlocks link to each other in the top bar. Blocks progress is 
 - `site/` is a static site with no build step. Libraries load from CDNs at pinned versions: Babylon.js 7.31.0, Monaco 0.45.0, Pyodide 0.26.4.
 - `worker.js` runs the student's Python in Pyodide together with a 2D kinematic simulation (collisions, lidar ray casts, camera field of view). It returns a timeline of poses and events. A run that takes longer than 15 seconds of real time is stopped.
 - `sim3d.js` builds the scene and robot and replays the timeline, animating a trotting gait with two-link leg inverse kinematics.
-- `missions.js` holds the scenes, missions, objective checks and command reference. `app.js` is the coding environment.
+- `missions.js` holds the scenes, challenges, objective checks and command reference. `app.js` is the coding environment.
 
 ## Run locally
 
@@ -89,7 +89,7 @@ Serve the `site` folder with any static file server, for example:
 python3 -m http.server 8000 --directory site
 ```
 
-Then open http://localhost:8000. Add `?selftest` to the URL to check that every mission's solution passes and no starter code does.
+Then open http://localhost:8000. Add `?selftest` to the URL to check that every challenge's solution passes and no starter code does.
 
 ## Deploy
 

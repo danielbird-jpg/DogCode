@@ -72,10 +72,12 @@
     lidarSpin.parent = chassis; lidarSpin.position.set(0.15, 0.115, 0);
     cyl("lidarHead", 0.07, 0.025, M.dark, [0, 0, 0], lidarSpin);
     box("lidarWindow", 0.012, 0.016, 0.04, M.lidarWin, [0.034, 0, 0], lidarSpin);
-    // power button at the back
-    const powerBtn = cyl("powerButton", 0.03, 0.012, M.power, [-0.2, 0.081, 0], chassis);
-    const powerRing = B.MeshBuilder.CreateTorus("powerRing", { diameter: 0.036, thickness: 0.006, tessellation: 32 }, scene);
-    powerRing.parent = chassis; powerRing.position.set(-0.2, 0.082, 0); powerRing.material = M.powerRing;
+    // power button at the back, with an invisible larger target so it is easy to click or tap
+    cyl("powerButton", 0.042, 0.014, M.power, [-0.2, 0.082, 0], chassis);
+    const powerRing = B.MeshBuilder.CreateTorus("powerRing", { diameter: 0.05, thickness: 0.008, tessellation: 32 }, scene);
+    powerRing.parent = chassis; powerRing.position.set(-0.2, 0.083, 0); powerRing.material = M.powerRing;
+    const powerTarget = B.MeshBuilder.CreateCylinder("powerTarget", { diameter: 0.1, height: 0.05, tessellation: 16 }, scene);
+    powerTarget.parent = chassis; powerTarget.position.set(-0.2, 0.1, 0); powerTarget.visibility = 0;
     box("belly", 0.40, 0.03, 0.16, M.dark, [0, -0.075, 0]);
     for (const s of [1, -1]) {
       box("speaker" + s, 0.12, 0.05, 0.004, M.speaker, [-0.03, -0.005, 0.0975 * s]);
@@ -121,9 +123,8 @@
       mesh.metadata = { part };
       (parts[part] = parts[part] || []).push(mesh);
     }
-    const label = labelPlane(scene, "Power", "#ff3b30");
-    label.parent = chassis; label.position.set(-0.2, 0.2, 0); label.scaling.setAll(0.45); label.isPickable = false;
-    return { root, chassis, legs, M, parts, lidarSpin, powerBtn, powerLabel: label, gait: { phase: 0, amp: 0, sit: 0, lastX: null, lastY: null, lastH: null } };
+    parts.power = parts.power.filter((m) => m !== powerTarget); // clickable, but never outlined on hover
+    return { root, chassis, legs, M, parts, lidarSpin, gait: { phase: 0, amp: 0, sit: 0, lastX: null, lastY: null, lastH: null } };
   }
 
   // Two-link leg IK in the chassis plane (x forward, y up). Knees bend backward.
@@ -388,7 +389,7 @@
       this.robot = buildRobot(scene, shadows);
       this.fx = buildSensorFx(scene, this.robot);
 
-      // hover highlights a part; a tap on the power button boots Boolean, a tap elsewhere inspects
+      // hover highlights a part; a tap on the power button switches Boolean on or off, a tap elsewhere inspects
       const hl = (this.hl = new B.HighlightLayer("hl", scene, { blurHorizontalSize: 0.6, blurVerticalSize: 0.6 }));
       let hovered = null;
       this.clearHover = () => { hl.removeAllMeshes(); hovered = null; };
@@ -404,7 +405,7 @@
         } else if (pi.type === B.PointerEventTypes.POINTERTAP) {
           const part = pickPart();
           if (!part) return;
-          if (part === "power" && !this.powered) this.powerOn();
+          if (part === "power") this.togglePower();
           else this.onPartClick?.(part);
         }
       });
@@ -415,7 +416,10 @@
       cam.upperBetaLimit = 1.48; cam.wheelDeltaPercentage = 0.02; cam.panningSensibility = 600; cam.minZ = 0.05;
       cam.attachControl(this.canvas, true);
       this.setView(this.mode);
-      this.showState(this.startState(def));
+      const st = this.startState(def);
+      this.poseWhenOn = st.pose;
+      this.showState(powered ? st : { ...st, pose: "sit" });
+      if (!powered && this.mode === "follow") cam.radius = 1.7; // close enough to spot the power button
     }
 
     startState(def) {
@@ -427,6 +431,20 @@
       if (this.powered || this.boot) return;
       this.boot = { t: 0 };
     }
+
+    // Lights go out and Boolean settles into a sit until it is switched on again.
+    powerOff() {
+      if (!this.powered || this.boot) return;
+      this.powered = false;
+      this.onPowerOff?.(); // stops any running program first, so this.state is final
+      this.poseWhenOn = this.state.pose;
+      this.state = { ...this.state, pose: "sit", led: "off" };
+      Object.assign(this.fx, { lidarT: 0, coneT: 0, lensT: 0, speakerT: 0 });
+      this.clearHover();
+      this.onState?.(this.state);
+    }
+
+    togglePower() { if (this.powered) this.powerOff(); else this.powerOn(); }
 
     // Screen position (CSS pixels within the canvas) of a robot part, for placing callouts.
     partScreenPos(part) {
@@ -446,7 +464,11 @@
       if (this.boot) {
         this.boot.t += dt; bootK = Math.min(1, this.boot.t / 1.6);
         on = true;
-        if (bootK >= 1) { this.boot = null; this.powered = true; this.clearHover(); this.onPowerOn?.(); }
+        if (bootK >= 1) {
+          this.boot = null; this.powered = true; this.clearHover();
+          this.state = { ...this.state, pose: this.poseWhenOn };
+          this.onState?.(this.state); this.onPowerOn?.();
+        }
       }
       const lit = on ? Math.ceil((st.battery ?? 100) / 20) : 0;
       const gaugeColor = (st.battery ?? 100) <= 20 ? "#ff3b30" : (st.battery ?? 100) <= 40 ? "#ffd60a" : "#34d058";
@@ -462,7 +484,6 @@
       M.lidarWin.emissiveColor = on ? c3("#ff3b30").scale(0.6 * bootK) : c3("#000000");
       if (on) R.lidarSpin.rotation.y += dt * 6;
       M.powerRing.emissiveColor = on ? c3("#34d058") : c3("#ff3b30").scale(0.55 + 0.45 * Math.sin(t * 4));
-      R.powerLabel.setEnabled(!on);
       fx.speakerT = Math.max(0, fx.speakerT - dt);
       M.speaker.emissiveColor = c3("#2bd4ff").scale(fx.speakerT / 0.3 * 0.6);
       fx.lidarT = Math.max(0, fx.lidarT - dt);

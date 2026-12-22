@@ -1,6 +1,6 @@
-// Scenes, missions and the API reference. Coordinates are metres from the
+// Scenes, challenges and the API reference. Coordinates are metres from the
 // scene's south-west corner; headings are degrees counter-clockwise from east.
-// A mission's objectives each have test(r, code) -> true when met, where
+// A challenge's objectives each have test(r, code) -> true when met, where
 // r = { stdout, events, error, visited, final: { x, y, h, heading, pose, led, t, battery } }.
 
 (function () {
@@ -44,12 +44,12 @@
       start: { x: 1.5, y: 3, h: 0, pose: "sit", power: "off" },
       tour: true,
       objects: [{ kind: "ball", x: 4.5, y: 2.2, r: 0.1 }],
-      brief: `<p>This is <b>Boolean</b>, your robot dog. Boolean is sitting in the robotics lab, <b>switched off</b>. Find the glowing red power button on its back and click it to start Boolean up.</p>
+      brief: `<p>This is <b>Boolean</b>, your robot dog. Boolean is sitting in the robotics lab, <b>switched off</b>. Find the glowing red power button on its back and click it to start Boolean up. Click it again whenever you want to switch Boolean off.</p>
 <div class="spec">
   <h3>Boolean: spec sheet</h3>
   <p class="muted">Click a part on Boolean in the 3D view, or a name below, to see what it does.</p>
   <dl>
-    <dt><button data-inspect="power">Power button</button></dt><dd>On Boolean's back. Red ring: off. Green ring: on.</dd>
+    <dt><button data-inspect="power">Power button</button></dt><dd>On Boolean's back. Click it to switch Boolean on or off. Red ring: off. Green ring: on.</dd>
     <dt><button data-inspect="legs">Legs</button></dt><dd>Walks up to 0.6 m/s, turns 120°/s, sits and stands</dd>
     <dt><button data-inspect="lidar">Lidar</button></dt><dd>Measures the distance to obstacles straight ahead: <code>dog.distance()</code></dd>
     <dt><button data-inspect="camera">Camera</button></dt><dd>Recognises objects like balls and cones: <code>dog.camera</code></dd>
@@ -76,7 +76,7 @@
         "Put each command on its own line: dog.stand(), then dog.led(\"green\"), then dog.bark().",
         "print(dog.battery()) prints the battery level. You can add a label: print(\"Battery:\", dog.battery())",
       ],
-      starter: `# Mission 1: Meet Boolean
+      starter: `# Challenge 1: Meet Boolean
 # Lines starting with # are comments. Python skips them,
 # so they're a good place for notes.
 
@@ -249,7 +249,7 @@ for meters, degrees in route:
     },
   ];
 
-  // Badge earned for each mission, and a quick "predict, then run" question about its starter code.
+  // Badge earned for each challenge, and a quick "predict, then run" question about its starter code.
   // predict.answer is the index of the correct option.
   const EXTRAS = {
     meet: { badge: "Boot Up", predict: { q: "What will happen when you run the starter program?", options: ["The console shows: Hello from DogCode", "Boolean stands up and walks forward", "Boolean barks"], answer: 0, explain: "print() only writes text to the console. To move Boolean you need commands that start with dog." } },
@@ -276,7 +276,7 @@ for meters, degrees in route:
     solution: "",
   };
 
-  // Scene used to simulate and draw a mission: base scene plus mission extras.
+  // Scene used to simulate and draw a challenge: base scene plus challenge extras.
   function sceneFor(m) {
     const base = SCENES[m.scene];
     return {

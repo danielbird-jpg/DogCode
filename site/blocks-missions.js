@@ -1,4 +1,4 @@
-// DogCodeBlocks missions: six block missions, then two typed-Python missions that bridge to DogCode.
+// DogCodeBlocks challenges: six block challenges, then two typed-Python challenges that bridge to DogCode.
 // Block starters and solutions are Blockly workspace JSON, built with the small helpers below.
 // Load after missions.js; blocks.html copies DOGCODE.BLOCKS over DOGCODE before app.js runs.
 
@@ -175,7 +175,7 @@ dog.walk(2)
 <pre>for count in range(4):
     dog.walk(1.5)</pre>
 <p><code>range(4)</code> means "4 times". The colon <code>:</code> at the end of the <code>for</code> line and the <b>4 spaces</b> at the start of the lines underneath are how Python knows what's inside the loop.</p>
-<p>When you finish, carry on in <a href="./">DogCode</a>, where every mission is in Python.</p>`,
+<p>When you finish, carry on in <a href="./">DogCode</a>, where every challenge is in Python.</p>`,
       objectives: [
         { text: "Visit checkpoints A, B and C", test: visited("A", "B", "C") },
         { text: "Finish back where you started", test: backHome },
@@ -198,20 +198,20 @@ dog.walk(2)
   // The walkthrough a student sees on their first visit; the Tour button replays it.
   const TOUR = [
     { title: "Welcome to DogCodeBlocks", body: `<p>Meet <b>Boolean</b>, a robot dog. You tell Boolean what to do by snapping blocks together, and later by typing Python.</p><p>This short tour shows you where everything is.</p>` },
-    { target: "#panel-mission", title: "Your mission", body: "Each mission gives Boolean a job and teaches you one new idea. Read this first." },
+    { target: "#panel-mission", title: "Your challenge", body: "Each challenge gives Boolean a job and teaches you one new idea. Read this first." },
     { target: "#objectives", title: "Objectives", body: "This is your checklist. Press <b>Run</b> to check your work. Finish every objective to earn a badge." },
     { target: "#hint-box", title: "Hints", body: "Stuck? Get one hint at a time. Try it yourself first." },
     { target: ".blocklyToolboxDiv", title: "Block menus", body: "All your blocks are in these menus. Click one, like <b>Move</b>, and its blocks slide up. Some menus have more blocks than fit, so <b>scroll sideways</b> to see them all." },
     { target: "#blockly", title: "Build your program here", body: "Drag blocks into this space and snap them together. Boolean does them <b>from top to bottom</b>. Drag a block to the <b>trash can</b> to delete it. Your blocks save by themselves in this browser." },
-    { target: "#py-pane", title: "Your blocks in Python", body: "Your blocks make real Python code, and you can watch it change here. Missions 7 and 8 are typed in Python. <b>Open in Python</b> copies this code to DogCode, where you can type your own." },
+    { target: "#py-pane", title: "Your blocks in Python", body: "Your blocks make real Python code, and you can watch it change here. Challenges 7 and 8 are typed in Python. <b>Open in Python</b> copies this code to DogCode, where you can type your own." },
     { target: ".run-controls", title: "Run, Stop and Reset", body: "<b>Run</b> starts your program. <b>Stop</b> ends it early. <b>Reset</b> puts Boolean back at the start. The menu at the end changes the speed." },
     { target: ".viewport", title: "The 3D simulator", body: "Watch Boolean here. <b>Drag</b> to look around and <b>scroll</b> to zoom. You can also click a part of Boolean to find out what it does." },
     { target: ".view-toolbar", title: "Camera views", body: "<b>Top</b> looks straight down like a map. Use it to count floor squares: <b>1 big square = 1 meter</b>, a little more than 3 feet." },
     { target: ".console", title: "Console", body: "Messages from your program show up here. If something goes wrong, you'll see what happened and how to fix it." },
-    { target: "#tab-reference", title: "Reference", body: "Look up any Python command Boolean knows, with an example. It helps most in the Python missions." },
-    { target: "#tab-missions", title: "All missions and badges", body: "Jump to any mission, see your badges, and print a certificate when you finish all 8." },
-    { target: ".file-controls", title: "Save your work", body: "<b>Save .py</b> downloads your code so you can turn it in. <b>Python version</b> opens DogCode, where every mission is typed. <b>Tour</b> shows you this walkthrough again." },
-    { title: "You're ready!", body: `<p>Start with Mission 1. The <b>stand up</b> block is already there for you.</p><ol><li>Click the <b>Actions</b> menu.</li><li>Drag out a block and snap it under <b>stand up</b>.</li><li>Press <b>Run</b> and watch Boolean.</li></ol>` },
+    { target: "#tab-reference", title: "Reference", body: "Look up any Python command Boolean knows, with an example. It helps most in the Python challenges." },
+    { target: "#tab-missions", title: "All challenges and badges", body: "Jump to any challenge, see your badges, and print a certificate when you finish all 8." },
+    { target: ".file-controls", title: "Save your work", body: "<b>Save .py</b> downloads your code so you can turn it in. <b>Python version</b> opens DogCode, where every challenge is typed. <b>Tour</b> shows you this walkthrough again." },
+    { title: "You're ready!", body: `<p>Start with Challenge 1. The <b>stand up</b> block is already there for you.</p><ol><li>Click the <b>Actions</b> menu.</li><li>Drag out a block and snap it under <b>stand up</b>.</li><li>Press <b>Run</b> and watch Boolean.</li></ol>` },
   ];
 
   D.BLOCKS = {
@@ -219,7 +219,7 @@ dog.walk(2)
     API: D.API.filter((a) => !/camera|imu|position/.test(a.sig)),
     storePrefix: "dogblocks1:",
     certificate: "certificate.html?blocks",
-    pythonSandbox: D.MISSIONS.length, // index of Free play in DogCode's mission list
+    pythonSandbox: D.MISSIONS.length, // index of Free play in DogCode's challenge list
     pythonSandboxStarter: D.SANDBOX.starter,
   };
 })();

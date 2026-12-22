@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DogCode Certificate</title>
-  <meta name="description" content="Certificate of completion for the DogCode Python missions.">
+  <meta name="description" content="Certificate of completion for the DogCode Python challenges.">
   <meta name="robots" content="noindex">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -39,7 +39,7 @@
       <p class="kicker">Certificate of completion</p>
       <h1>DogCode: Python with Boolean</h1>
       <div class="name" id="name"></div>
-      <p class="body">has programmed Boolean the robot dog through all ten DogCode missions, using Python to control movement, read sensors, make decisions with conditions and loops, and organise code with functions and lists.</p>
+      <p class="body">has programmed Boolean the robot dog through all ten DogCode challenges, using Python to control movement, read sensors, make decisions with conditions and loops, and organise code with functions and lists.</p>
       <ul id="skills"></ul>
       <p class="date" id="date"></p>
     </section>
@@ -53,7 +53,7 @@
     if (blocks) {
       document.title = "DogCodeBlocks Certificate";
       document.querySelector("h1").textContent = "DogCodeBlocks: from blocks to Python";
-      document.querySelector(".cert .body").textContent = "has programmed Boolean the robot dog through all eight DogCodeBlocks missions, building programs with blocks and then typing them in Python, using sequences, loops, sensors and decisions.";
+      document.querySelector(".cert .body").textContent = "has programmed Boolean the robot dog through all eight DogCodeBlocks challenges, building programs with blocks and then typing them in Python, using sequences, loops, sensors and decisions.";
       document.querySelector(".brand span").textContent = "DogCodeBlocks";
       document.querySelectorAll('a[href="./"]').forEach((a) => { a.href = "blocks.html"; if (a.classList.contains("btn")) a.textContent = "Back to DogCodeBlocks"; });
     }
@@ -72,7 +72,7 @@
       document.getElementById("print").hidden = true;
       const n = document.getElementById("notice");
       n.hidden = false;
-      n.textContent = `Complete all ${missions.length} missions to unlock your certificate. You've finished ${finished.length} so far.`;
+      n.textContent = `Complete all ${missions.length} challenges to unlock your certificate. You've finished ${finished.length} so far.`;
     }
   </script>
 </body>

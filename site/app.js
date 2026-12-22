@@ -97,7 +97,7 @@
     });
   }
 
-  // Block missions keep their blocks as the source and run the Python made from them.
+  // Block challenges keep their blocks as the source and run the Python made from them.
   const usesBlocks = (m) => !!BLOCKS && !m.python;
   const ed = () => (usesBlocks(ALL[current]) ? BLOCKS : editor);
   const pythonOf = (m, src) => (usesBlocks(m) ? BLOCKS.toPython(src) : src);
@@ -188,7 +188,7 @@
 
   // ---------- Boolean's parts: click one in 3D (or in the spec sheet) to learn what it does ----------
   const PARTS = {
-    power: { name: "Power button", text: "Switches Boolean on. When it's off, the ring glows red; when it's on, green.", code: "" },
+    power: { name: "Power button", text: "Click the button on Boolean's back to switch it on or off. The ring glows red when it's off and green when it's on.", code: "" },
     lidar: { name: "Lidar", text: "Spins a laser to measure the distance to the nearest obstacle straight ahead, up to 5 m. Watch for the red beam when your code reads it.", code: "dog.distance()" },
     camera: { name: "Camera", text: "Two lenses that recognise objects like balls, cones and crates up to 6 m away, within a 60° view. The lenses flash when they spot something.", code: 'dog.camera.sees("ball")' },
     led: { name: "Head light", text: "Colour lights on the face and both sides: red, green, blue, yellow, white or purple.", code: 'dog.led("blue")' },
@@ -206,6 +206,8 @@
     $("callout-text").textContent = info.text;
     $("callout-code").textContent = info.code;
     $("callout-code").hidden = !info.code;
+    $("callout-power").hidden = part !== "power";
+    showPower();
     $("callout").hidden = false;
     markUi("inspect-" + part);
     placeCallout();
@@ -228,18 +230,28 @@
   $("mission-brief").addEventListener("click", (e) => { const b = e.target.closest("[data-inspect]"); if (b) openCallout(b.dataset.inspect); });
 
   // ---------- power ----------
-  // Missions can start with Boolean switched off; once a student has powered it on, it stays on.
+  // Challenge 1 starts switched off until a student has powered Boolean on once. After that every
+  // challenge opens switched on, and the button on Boolean's back switches it off and on at any time.
   const startsOff = (m) => m.start?.power === "off" && !uiDone.has("power");
   function loadScene(m) {
     viewer.load(sceneFor(m), { powered: viewer.powered !== false }); // openMission sets the starting state; run/reset keep it
-    $("power-btn").hidden = viewer.powered;
+    showPower();
   }
+  // Keyboard route to the same switch, in the power button's pop-up.
+  function showPower() { $("callout-power").textContent = viewer.powered ? "Switch off" : "Switch on"; }
   viewer.onPowerOn = () => {
-    markUi("power");
-    $("power-btn").hidden = true;
+    markUi("power"); markUi("inspect-power");
+    showPower();
     log("[system] Boolean is powered on. All systems ready.", "ok");
+    toast("Boolean is on");
   };
-  $("power-btn").onclick = () => viewer.powerOn();
+  viewer.onPowerOff = () => {
+    if (running) stop();
+    showPower();
+    log("[system] Boolean is powered off.", "warn");
+    toast("Boolean is off");
+  };
+  $("callout-power").onclick = () => viewer.togglePower();
 
   // ---------- interface objectives (ticked by using the platform, not by code) ----------
   const uiDone = new Set(store.get("ui", []));
@@ -249,8 +261,8 @@
     refreshObjectives();
   }
 
-  // ---------- missions UI ----------
-  function missionLabel(m, i) { return m === SANDBOX ? "Sandbox" : `Mission ${i + 1}`; }
+  // ---------- challenges UI ----------
+  function missionLabel(m, i) { return m === SANDBOX ? "Sandbox" : `Challenge ${i + 1}`; }
 
   const badgeSvg = (n) => `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="var(--accent)" opacity=".18"/><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="none" stroke="var(--accent)" stroke-width="2.5"/><text x="24" y="29" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)" font-family="IBM Plex Sans, sans-serif">${n}</text></svg>`;
 
@@ -260,7 +272,7 @@
     $("badge-count").textContent = `${earned} of ${MISSIONS.length} earned`;
     $("cert-locked").hidden = earned === MISSIONS.length;
     $("cert-ready").hidden = earned !== MISSIONS.length;
-    $("cert-locked").textContent = `Complete all ${MISSIONS.length} missions to unlock your certificate.`;
+    $("cert-locked").textContent = `Complete all ${MISSIONS.length} challenges to unlock your certificate.`;
   }
   $("cert-name").value = store.get("certName", "");
   $("cert-name").oninput = (e) => store.set("certName", e.target.value.slice(0, 60));
@@ -275,7 +287,7 @@
       <span>${esc(m.title)}</span><span class="sub">${esc(m === SANDBOX ? "Open scene, no objectives" : `${DOGCODE.SCENES[m.scene].name} · ${m.concept}`)}</span></button></li>`).join("");
   }
 
-  // The last run of the open mission: { r, code }, or null before the first run.
+  // The last run of the open challenge: { r, code }, or null before the first run.
   let lastRun = null;
 
   const isUi = (o) => !!(o.ui || o.uiSome); // ticked by using the interface rather than by code
@@ -333,7 +345,8 @@
     $("hint-btn").disabled = false;
     $("hint-btn").textContent = "Show a hint";
     if (BLOCKS) { BLOCKS.show(usesBlocks(m)); document.body.classList.toggle("blocks-mode", usesBlocks(m)); }
-    ed().set(store.get("code:" + m.id, m.starter));
+    // code saved before missions were renamed still has the old first comment
+    ed().set(store.get("code:" + m.id, m.starter).replace("# Mission 1: Meet Boolean", "# Challenge 1: Meet Boolean"));
     ed().clearMarks();
     $("save-state").textContent = "";
     $("console").innerHTML = "";
@@ -439,7 +452,7 @@
   }
 
   // ---------- predict, then run ----------
-  // Asked once per mission, before the first run of the untouched starter code. Resolves to the
+  // Asked once per challenge, before the first run of the untouched starter code. Resolves to the
   // chosen option index, or null if skipped.
   function askPrediction(m) {
     return new Promise((resolve) => {
@@ -477,7 +490,7 @@
     const m = ALL[current], src = ed().get(), code = pythonOf(m, src);
     if (!viewer.powered) {
       log("Boolean is switched off.", "warn");
-      logHtml(`<span class="coach-label">How to fix it</span> Click the glowing red <b>power button</b> on Boolean's back in the 3D view (or the <b>Power on</b> button below it), then press Run again.`, "coach");
+      logHtml(`<span class="coach-label">How to fix it</span> Click the glowing red <b>power button</b> on Boolean's back in the 3D view, then press Run again.`, "coach");
       toast("Boolean is off");
       return;
     }
@@ -615,7 +628,7 @@
     const f = e.target.files[0];
     if (!f) return;
     if (f.size > 200000) { log("That file is too large to be a DogCode program.", "err"); return; }
-    if (usesBlocks(ALL[current])) { log("Block missions can't open .py files. Open it in a Python mission, or in DogCode.", "err"); e.target.value = ""; return; }
+    if (usesBlocks(ALL[current])) { log("Block challenges can't open .py files. Open it in a Python challenge, or in DogCode.", "err"); e.target.value = ""; return; }
     editor.set(await f.text());
     saveCode();
     log(`Opened ${f.name}`, "sys");
@@ -625,20 +638,20 @@
   // ---------- guided tour ----------
   const TOUR = window.DOGCODE.TOUR || [
     { title: "Meet Boolean", body: `<p>Boolean is a four-legged robot dog that you program in Python.</p><p>It walks and turns, measures distance with a <b>lidar</b>, recognises objects with a <b>camera</b>, tracks its heading with an <b>IMU</b>, reports its <b>battery</b>, and has a speaker and a head light.</p><p>This tour shows you around the coding environment. It takes about two minutes.</p>` },
-    { target: ".viewport", title: "The simulator", body: "This is Boolean in the robotics lab. When you run a program, it plays out here.<br><br>Boolean starts <b>switched off</b>: the red glowing ring on its back is the <b>power button</b>. Click any part of Boolean to find out what it does.<br><br><b>Drag</b> to orbit, <b>scroll</b> or pinch to zoom, <b>right-drag</b> to pan." },
+    { target: ".viewport", title: "The simulator", body: "This is Boolean in the robotics lab. When you run a program, it plays out here.<br><br>Boolean starts <b>switched off</b>: the red glowing ring on its back is the <b>power button</b>. Click it to switch Boolean on, and again to switch it off. Click any other part of Boolean to find out what it does.<br><br><b>Drag</b> to orbit, <b>scroll</b> or pinch to zoom, <b>right-drag</b> to pan." },
     { target: ".view-toolbar", title: "Camera views", body: "<b>Follow</b> keeps Boolean in frame. <b>Overview</b> shows the whole scene. <b>Top</b> looks straight down like a map, handy for measuring with the 1 m floor grid." },
     { target: ".hud", title: "Telemetry", body: "Live readings from Boolean: <b>T+</b> simulated time, <b>X</b> and <b>Y</b> position in metres, <b>HDG</b> degrees turned since the start, <b>POSE</b>, and <b>BAT</b> battery level." },
-    { target: "#panel-mission", title: "Mission briefing", body: "Each mission teaches one Python idea and gives Boolean a job to do. Read the briefing first." },
-    { target: "#objectives", title: "Objectives", body: "Your checklist. <b>Interface</b> objectives tick as soon as you do them. <b>Code</b> objectives are checked each time you press Run. Finish them all to complete the mission." },
+    { target: "#panel-mission", title: "Challenge briefing", body: "Each challenge teaches one Python idea and gives Boolean a job to do. Read the briefing first." },
+    { target: "#objectives", title: "Objectives", body: "Your checklist. <b>Interface</b> objectives tick as soon as you do them. <b>Code</b> objectives are checked each time you press Run. Finish them all to complete the challenge." },
     { target: "#hint-box", title: "Hints", body: "Stuck? Reveal one hint at a time. Have a go first: each hint gives a little more away." },
     { target: "#editor", title: "Code editor", body: "Write your Python here. Type <code>dog.</code> to see every command Boolean knows. Your code saves automatically in this browser." },
     { target: "#run", title: "Run", body: "Runs your program in the simulator. Shortcut: <b>Ctrl + Enter</b> (or <b>Cmd + Enter</b> on a Mac)." },
     { target: ".run-controls", title: "Stop, Reset and speed", body: "<b>Stop</b> ends a run early. <b>Reset</b> puts Boolean back at the start. The speed menu replays a run slower or faster." },
     { target: ".console", title: "Console", body: "Anything you <code>print()</code> appears here, with the simulated time it happened. If something goes wrong the error appears here in red, and the line is underlined in the editor." },
     { target: "#tab-reference", title: "Reference", body: "Every command Boolean understands, with an example. Use the search box to find one quickly." },
-    { target: "#tab-missions", title: "All missions", body: "Jump to any mission. Completed missions get a ✓." },
+    { target: "#tab-missions", title: "All challenges", body: "Jump to any challenge. Completed challenges get a ✓." },
     { target: ".file-controls", title: "Files and the tour", body: "<b>Save .py</b> downloads your code so you can hand it in. <b>Open .py</b> loads a file back. <b>Tour</b> replays this walkthrough any time." },
-    { title: "You're ready", body: "<p>Now complete Mission 1's objectives:</p><ol><li>Switch Boolean on with the power button on its back.</li><li>Click three of Boolean's parts to inspect them.</li><li>Look around with the camera buttons and search the Reference for <code>battery</code>.</li><li>Follow the numbered steps in the code, then press <b>Run</b>.</li></ol>" },
+    { title: "You're ready", body: "<p>Now complete Challenge 1's objectives:</p><ol><li>Switch Boolean on with the power button on its back.</li><li>Click three of Boolean's parts to inspect them.</li><li>Look around with the camera buttons and search the Reference for <code>battery</code>.</li><li>Follow the numbered steps in the code, then press <b>Run</b>.</li></ol>" },
   ];
   let tour = null;
 
@@ -651,7 +664,7 @@
     const pop = document.createElement("div"); pop.className = "tour-pop";
     pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "tour-title");
     document.body.append(shade, spot, pop);
-    // skip steps for parts this mission doesn't show (for example the blocks, in a Python mission)
+    // skip steps for parts this challenge doesn't show (for example the blocks, in a Python challenge)
     const steps = TOUR.filter((s) => !s.target || document.querySelector(s.target)?.getClientRects().length);
     tour = { steps, i: 0, shade, spot, pop, opener: document.activeElement };
     pop.addEventListener("click", (e) => {
@@ -706,7 +719,7 @@
     if (!tour) return;
     tour.shade.remove(); tour.spot.remove(); tour.pop.remove();
     const opener = tour.opener; tour = null;
-    $("panel-mission").scrollTop = 0; // the tour scrolls down to the hints; start the mission from the top
+    $("panel-mission").scrollTop = 0; // the tour scrolls down to the hints; start the challenge from the top
     store.set("tourSeen", true);
     opener?.focus?.();
   }
@@ -726,6 +739,17 @@
   });
   $("tour-btn").onclick = startTour;
   $("tour-top").onclick = startTour;
+
+  // ---------- full screen ----------
+  // Embedded in another page (a Google Site, say) there is little room, and browsers may not keep
+  // saved work, so offer the same page in its own tab.
+  if (window.self !== window.top) {
+    const a = document.createElement("a");
+    a.id = "full-screen"; a.className = "btn btn-run"; a.textContent = "Full screen ↗";
+    a.href = location.href; a.target = "_blank"; a.rel = "noopener";
+    a.title = "Open in its own tab: more room, and your work saves reliably";
+    document.querySelector(".file-controls").prepend(a);
+  }
 
   // ---------- start ----------
   renderReference();
@@ -752,7 +776,7 @@
     }
     const sb = resultFor(await simulate(pythonOf(SANDBOX, SANDBOX.starter), sceneFor(SANDBOX)));
     if (sb.error) fails.push("sandbox starter errors: " + sb.error);
-    const msg = fails.length ? "SELFTEST FAIL\n" + fails.join("\n") : `SELFTEST PASS (${MISSIONS.length} missions + sandbox)`;
+    const msg = fails.length ? "SELFTEST FAIL\n" + fails.join("\n") : `SELFTEST PASS (${MISSIONS.length} challenges + sandbox)`;
     console.log(msg);
     log(msg, fails.length ? "err" : "ok");
   }
