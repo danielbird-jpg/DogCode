@@ -36,6 +36,7 @@
   const MISSIONS = [
     {
       id: "wake", title: "Wake up, Boolean", scene: "lab", concept: "blocks run in order", badge: "Wake Up",
+      tour: true,
       start: { x: 1.5, y: 3, h: 0, pose: "sit" },
       brief: `<p>This is <b>Boolean</b>, your robot dog. Boolean is sitting in the robotics lab, waiting for a program.</p>
 <p>Click a menu under the block area, like <b>Move</b> or <b>Actions</b>. Drag blocks out and snap them together under each other. Press <b>Run</b> and Boolean does each block in turn, <b>from top to bottom</b>.</p>
@@ -194,8 +195,27 @@ dog.walk(2)
     starter: program(repeat(3, led("red"), B("dog_wait", null, { SECONDS: num(0.5) }), led("green"), B("dog_wait", null, { SECONDS: num(0.5) })), bark()),
   };
 
+  // The walkthrough a student sees on their first visit; the Tour button replays it.
+  const TOUR = [
+    { title: "Welcome to DogCodeBlocks", body: `<p>Meet <b>Boolean</b>, a robot dog. You tell Boolean what to do by snapping blocks together, and later by typing Python.</p><p>This short tour shows you where everything is.</p>` },
+    { target: "#panel-mission", title: "Your mission", body: "Each mission gives Boolean a job and teaches you one new idea. Read this first." },
+    { target: "#objectives", title: "Objectives", body: "This is your checklist. Press <b>Run</b> to check your work. Finish every objective to earn a badge." },
+    { target: "#hint-box", title: "Hints", body: "Stuck? Get one hint at a time. Try it yourself first." },
+    { target: ".blocklyToolboxDiv", title: "Block menus", body: "All your blocks are in these menus. Click one, like <b>Move</b>, and its blocks slide up. Some menus have more blocks than fit, so <b>scroll sideways</b> to see them all." },
+    { target: "#blockly", title: "Build your program here", body: "Drag blocks into this space and snap them together. Boolean does them <b>from top to bottom</b>. Drag a block to the <b>trash can</b> to delete it. Your blocks save by themselves in this browser." },
+    { target: "#py-pane", title: "Your blocks in Python", body: "Your blocks make real Python code, and you can watch it change here. Missions 7 and 8 are typed in Python. <b>Open in Python</b> copies this code to DogCode, where you can type your own." },
+    { target: ".run-controls", title: "Run, Stop and Reset", body: "<b>Run</b> starts your program. <b>Stop</b> ends it early. <b>Reset</b> puts Boolean back at the start. The menu at the end changes the speed." },
+    { target: ".viewport", title: "The 3D simulator", body: "Watch Boolean here. <b>Drag</b> to look around and <b>scroll</b> to zoom. You can also click a part of Boolean to find out what it does." },
+    { target: ".view-toolbar", title: "Camera views", body: "<b>Top</b> looks straight down like a map. Use it to count floor squares: <b>1 big square = 1 meter</b>, a little more than 3 feet." },
+    { target: ".console", title: "Console", body: "Messages from your program show up here. If something goes wrong, you'll see what happened and how to fix it." },
+    { target: "#tab-reference", title: "Reference", body: "Look up any Python command Boolean knows, with an example. It helps most in the Python missions." },
+    { target: "#tab-missions", title: "All missions and badges", body: "Jump to any mission, see your badges, and print a certificate when you finish all 8." },
+    { target: ".file-controls", title: "Save your work", body: "<b>Save .py</b> downloads your code so you can turn it in. <b>Python version</b> opens DogCode, where every mission is typed. <b>Tour</b> shows you this walkthrough again." },
+    { title: "You're ready!", body: `<p>Start with Mission 1. The <b>stand up</b> block is already there for you.</p><ol><li>Click the <b>Actions</b> menu.</li><li>Drag out a block and snap it under <b>stand up</b>.</li><li>Press <b>Run</b> and watch Boolean.</li></ol>` },
+  ];
+
   D.BLOCKS = {
-    MISSIONS, SANDBOX,
+    MISSIONS, SANDBOX, TOUR,
     API: D.API.filter((a) => !/camera|imu|position/.test(a.sig)),
     storePrefix: "dogblocks1:",
     certificate: "certificate.html?blocks",

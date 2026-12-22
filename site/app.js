@@ -623,7 +623,7 @@
   };
 
   // ---------- guided tour ----------
-  const TOUR = [
+  const TOUR = window.DOGCODE.TOUR || [
     { title: "Meet Boolean", body: `<p>Boolean is a four-legged robot dog that you program in Python.</p><p>It walks and turns, measures distance with a <b>lidar</b>, recognises objects with a <b>camera</b>, tracks its heading with an <b>IMU</b>, reports its <b>battery</b>, and has a speaker and a head light.</p><p>This tour shows you around the coding environment. It takes about two minutes.</p>` },
     { target: ".viewport", title: "The simulator", body: "This is Boolean in the robotics lab. When you run a program, it plays out here.<br><br>Boolean starts <b>switched off</b>: the red glowing ring on its back is the <b>power button</b>. Click any part of Boolean to find out what it does.<br><br><b>Drag</b> to orbit, <b>scroll</b> or pinch to zoom, <b>right-drag</b> to pan." },
     { target: ".view-toolbar", title: "Camera views", body: "<b>Follow</b> keeps Boolean in frame. <b>Overview</b> shows the whole scene. <b>Top</b> looks straight down like a map, handy for measuring with the 1 m floor grid." },
@@ -651,7 +651,9 @@
     const pop = document.createElement("div"); pop.className = "tour-pop";
     pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "tour-title");
     document.body.append(shade, spot, pop);
-    tour = { i: 0, shade, spot, pop, opener: document.activeElement };
+    // skip steps for parts this mission doesn't show (for example the blocks, in a Python mission)
+    const steps = TOUR.filter((s) => !s.target || document.querySelector(s.target)?.getClientRects().length);
+    tour = { steps, i: 0, shade, spot, pop, opener: document.activeElement };
     pop.addEventListener("click", (e) => {
       const a = e.target.closest("[data-tour]")?.dataset.tour;
       if (a === "next") tourStep(tour.i + 1);
@@ -663,10 +665,10 @@
 
   function tourStep(i) {
     if (!tour) return;
-    if (i >= TOUR.length) { markUi("tour"); store.set("tourSeen", true); endTour(); return; }
+    if (i >= tour.steps.length) { markUi("tour"); store.set("tourSeen", true); endTour(); return; }
     tour.i = Math.max(0, i);
-    const s = TOUR[tour.i], last = tour.i === TOUR.length - 1;
-    tour.pop.innerHTML = `<p class="tour-count">${tour.i + 1} of ${TOUR.length}</p><h2 id="tour-title">${s.title}</h2><div class="tour-body">${s.body}</div>
+    const s = tour.steps[tour.i], last = tour.i === tour.steps.length - 1;
+    tour.pop.innerHTML = `<p class="tour-count">${tour.i + 1} of ${tour.steps.length}</p><h2 id="tour-title">${s.title}</h2><div class="tour-body">${s.body}</div>
       <div class="tour-actions"><button class="btn btn-ghost" data-tour="skip">Skip tour</button><span></span>
       ${tour.i ? `<button class="btn" data-tour="back">Back</button>` : ""}<button class="btn btn-run" data-tour="next">${last ? "Start coding" : "Next"}</button></div>`;
     placeTour();
@@ -675,7 +677,7 @@
 
   function placeTour() {
     if (!tour) return;
-    const s = TOUR[tour.i], el = s.target && document.querySelector(s.target);
+    const s = tour.steps[tour.i], el = s.target && document.querySelector(s.target);
     const pop = tour.pop, vw = innerWidth, vh = innerHeight, gap = 14;
     if (!el) {
       tour.spot.hidden = true; tour.shade.classList.add("dim");
@@ -704,6 +706,7 @@
     if (!tour) return;
     tour.shade.remove(); tour.spot.remove(); tour.pop.remove();
     const opener = tour.opener; tour = null;
+    $("panel-mission").scrollTop = 0; // the tour scrolls down to the hints; start the mission from the top
     store.set("tourSeen", true);
     opener?.focus?.();
   }

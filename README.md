@@ -45,6 +45,7 @@ Progress and code are saved in the student's browser.
   6. Walk until close: repeat until
   7. Python: your first lines (the Turn the corner route, typed)
   8. Python: patrol with barks (a `for` loop, typed)
+- **Walkthrough:** a 15-step tour of the page opens on a student's first visit. The **Tour** button replays it.
 - **Block menus along the bottom** open upward, so students can see their code while they pick a block.
 - **Live Python panel** below the blocks, with line numbers that match error messages. The line that caused an error is highlighted.
 - **Open in Python** copies the blocks' Python into DogCode's Free play and opens DogCode. Students who already have their own code in Free play are asked before it is replaced.
