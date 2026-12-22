@@ -147,8 +147,8 @@
       start: { x: 1, y: 1, h: 0 },
       zones: [{ name: "B", label: "Bay B", x: 3, y: 4, r: 0.3 }],
       brief: `<p>No blocks this time: you type the Python yourself. It's the same Bay B route as <b>Turn the corner</b>.</p>
-<p>Each block you used is one line here. The walk block is <code>dog.walk(2)</code>: Boolean is called <code>dog</code>, the command comes after the dot, and the number goes in the brackets.</p>
-<p>Text you print goes inside quotes: <code>print("Arrived")</code>. Spelling, brackets and quotes all matter, and the console tells you if Python can't read a line.</p>`,
+<p>Each block you used is one line here. The walk block is <code>dog.walk(2)</code>: Boolean is called <code>dog</code>, the command comes after the dot, and the number goes in the parentheses.</p>
+<p>Text you print goes inside quotes: <code>print("Arrived")</code>. Spelling, parentheses and quotes all matter, and the console tells you if Python can't read a line.</p>`,
       objectives: [
         { text: "Reach Bay B", test: visited("B") },
         { text: "No collisions", test: noBump },

@@ -60,15 +60,15 @@ pre { background: var(--code-bg); border: 1px solid var(--border); padding: 10px
 .panel-heading { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 20px 0 8px; }
 .prose p { margin: 0 0 10px; }
 .prose ul { padding-left: 18px; margin: 0 0 10px; }
-.objectives { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
-.objectives li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; }
+.objectives { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.objectives > li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; }
 .objectives .mark { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--muted); display: grid; place-items: center; font-size: 11px; margin-top: 1px; }
 .objectives li.pass .mark { background: var(--ok); border-color: var(--ok); color: #fff; }
 .objectives li.fail .mark { border-color: var(--danger); color: var(--danger); }
 .complete { margin-top: 14px; padding: 12px; border: 1px solid var(--ok); border-radius: var(--radius); display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--ok); }
 #hint-box { margin-top: 16px; }
 .hints { padding-left: 20px; margin: 8px 0 0; color: var(--muted); }
-.hints li { margin-bottom: 6px; }
+.hints li { margin-bottom: 6px; white-space: pre-wrap; }
 #ref-search { width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-2); margin-bottom: 12px; }
 .reference { margin: 0; }
 .reference dt { font-family: var(--mono); font-size: 12.5px; font-weight: 500; color: var(--accent); margin-top: 14px; }
@@ -144,7 +144,7 @@ pre { background: var(--code-bg); border: 1px solid var(--border); padding: 10px
 .spec dt { font-weight: 600; }
 .spec dd { margin: 0; }
 .aside { border-top: 1px solid var(--border); padding-top: 10px; color: var(--muted); }
-.objectives .obj-text { flex: 1; }
+.objectives .obj-text { flex: 1; min-width: 0; }
 .chip { flex: none; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; margin-top: 1px; }
 
 /* ---------- guided tour ---------- */
@@ -188,3 +188,34 @@ pre { background: var(--code-bg); border: 1px solid var(--border); padding: 10px
 .callout-close { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: #8b98a5; font-size: 20px; line-height: 1; cursor: pointer; padding: 2px 6px; }
 .spec dt button { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .callout .btn { margin-top: 8px; }
+
+/* ---------- lessons ---------- */
+.prose .panel-heading { margin-top: 22px; }
+.prose ol { padding-left: 20px; margin: 0 0 10px; }
+.prose li, .recap li { margin-bottom: 4px; }
+.example { margin: 10px 0 12px; }
+.example pre { margin: 0 0 6px; }
+.parts { display: grid; grid-template-columns: fit-content(45%) 1fr; gap: 6px 12px; margin: 0 0 12px; }
+.parts dd { margin: 0; }
+.diagram { display: block; width: 100%; max-width: 280px; margin: 4px auto 10px; }
+details.spec > summary, .how summary, .why > summary { cursor: pointer; font-weight: 600; }
+details.spec[open] > summary { margin-bottom: 8px; }
+.step .mark { font-weight: 600; }
+.step.now { border-color: var(--accent); background: var(--surface); }
+.step.now .mark { border-color: var(--accent); color: var(--accent); }
+.step.later { background: none; color: var(--muted); }
+.step-title { font-weight: 600; }
+.step.later .step-title { font-weight: 400; }
+.step p, .step ul { margin: 8px 0 0; }
+.step ul { padding-left: 18px; }
+.step .parts { margin: 8px 0; }
+.step pre { white-space: pre-wrap; }
+.why { margin-top: 6px; }
+.why > summary { color: var(--ok); font-size: 13px; }
+.recap { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.recap h3 { margin: 0 0 6px; font-size: 14px; }
+.recap ul { margin: 0 0 12px; padding-left: 18px; }
+.recap p { margin: 0; }
+.ref-head { font-weight: 600; margin: 22px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+.ref-head:first-child { margin-top: 0; }
+.ref-ex code { white-space: pre; overflow-x: auto; }

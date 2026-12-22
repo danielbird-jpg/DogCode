@@ -7,17 +7,17 @@ const PRELUDE = String.raw`
 import json, math, sys, traceback
 
 DT = 0.05            # simulation step, seconds
-WALK_SPEED = 0.6     # metres per second
+WALK_SPEED = 0.6     # meters per second
 TURN_SPEED = 120.0   # degrees per second
-RADIUS = 0.30        # robot footprint radius, metres
-LIDAR_MAX = 5.0      # metres
+RADIUS = 0.30        # robot footprint radius, meters
+LIDAR_MAX = 5.0      # meters
 CAM_FOV = 60.0       # degrees, full width
-CAM_RANGE = 6.0      # metres
+CAM_RANGE = 6.0      # meters
 MAX_SIM_TIME = 600.0 # seconds
 LED_COLORS = ("off", "red", "green", "blue", "yellow", "white", "purple")
-DRAIN_PER_METER = 2.0  # battery percent used per metre walked
+DRAIN_PER_METER = 2.0  # battery percent used per meter walked
 CHARGE_RATE = 10.0     # battery percent gained per second on the dock
-DOCK_RADIUS = 0.35     # metres from the dock centre that count as "on the dock"
+DOCK_RADIUS = 0.35     # meters from the dock center that count as "on the dock"
 
 
 class SimLimit(Exception):
@@ -57,7 +57,7 @@ def _ray_circle(ox, oy, dx, dy, c):
 
 
 class Camera:
-    """The dog's front camera. It recognises objects by name."""
+    """The dog's front camera. It recognizes objects by name."""
 
     def __init__(self, dog):
         self._dog = dog
@@ -90,7 +90,7 @@ class Camera:
         return seen
 
     def range(self, name):
-        """Distance in metres to the nearest visible object called name, or None."""
+        """Distance in meters to the nearest visible object called name, or None."""
         self._dog._tick_sensor()
         d = self._visible(name)
         self._dog._event("camera", name=name, seen=d is not None)
@@ -214,9 +214,9 @@ class Dog:
                 self._frame()
 
     def walk(self, meters):
-        """Walk forward this many metres (negative walks backward)."""
+        """Walk forward this many meters (negative walks backward)."""
         if not isinstance(meters, (int, float)) or isinstance(meters, bool):
-            raise TypeError("walk() needs a number of metres, like dog.walk(1.5)")
+            raise TypeError("walk() needs a number of meters, like dog.walk(1.5)")
         self._need_standing("walk")
         if self._battery <= 0:
             raise RuntimeError("Battery empty! Boolean can't move until it is charged with dog.charge().")
@@ -267,14 +267,14 @@ class Dog:
     def led(self, color):
         """Set the head light: off, red, green, blue, yellow, white or purple."""
         if color not in LED_COLORS:
-            raise ValueError(f"Unknown LED colour {color!r}. Use one of: {', '.join(LED_COLORS)}")
+            raise ValueError(f"Unknown LED color {color!r}. Use one of: {', '.join(LED_COLORS)}")
         self._led = color
         self._event("led", color=color)
         self._frame()
 
     # ----- sensors -----
     def distance(self):
-        """Lidar: metres to the nearest obstacle straight ahead (max 5.0)."""
+        """Lidar: meters to the nearest obstacle straight ahead (max 5.0)."""
         self._tick_sensor()
         rad = math.radians(self._h)
         t = self._cast(math.cos(rad), math.sin(rad))
@@ -283,7 +283,7 @@ class Dog:
         return round(d, 2)
 
     def position(self):
-        """(x, y) position in metres from the scene's corner."""
+        """(x, y) position in meters from the scene's corner."""
         return (round(self._x, 2), round(self._y, 2))
 
     def battery(self):

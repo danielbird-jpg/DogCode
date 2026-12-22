@@ -1,5 +1,5 @@
 (function () {
-  const { MISSIONS, SANDBOX, API, sceneFor, storePrefix = "dogcode2:", certificate = "certificate.html" } = window.DOGCODE;
+  const { MISSIONS, SANDBOX, API, BASICS, sceneFor, storePrefix = "dogcode2:", certificate = "certificate.html" } = window.DOGCODE;
   const BLOCKS = window.DOGBLOCKS; // block editor, only on blocks.html
   const ALL = [...MISSIONS, SANDBOX];
   const $ = (id) => document.getElementById(id);
@@ -61,7 +61,7 @@
           scrollBeyondLastLine: false, tabSize: 4, insertSpaces: true, padding: { top: 10 }, renderLineHighlight: "line",
         });
         matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => monaco.editor.setTheme(dark() ? "dogcode-dark" : "dogcode-light"));
-        editor.impl.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, run);
+        editor.impl.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => run());
         editor.impl.onDidChangeModelContent(() => { saveCode(); editor.clearMarks(); });
         registerCompletions();
         resolve();
@@ -190,8 +190,8 @@
   const PARTS = {
     power: { name: "Power button", text: "Click the button on Boolean's back to switch it on or off. The ring glows red when it's off and green when it's on.", code: "" },
     lidar: { name: "Lidar", text: "Spins a laser to measure the distance to the nearest obstacle straight ahead, up to 5 m. Watch for the red beam when your code reads it.", code: "dog.distance()" },
-    camera: { name: "Camera", text: "Two lenses that recognise objects like balls, cones and crates up to 6 m away, within a 60° view. The lenses flash when they spot something.", code: 'dog.camera.sees("ball")' },
-    led: { name: "Head light", text: "Colour lights on the face and both sides: red, green, blue, yellow, white or purple.", code: 'dog.led("blue")' },
+    camera: { name: "Camera", text: "Two lenses that recognize objects like balls, cones and crates up to 6 m away, within a 60° view. The lenses flash when they spot something.", code: 'dog.camera.sees("ball")' },
+    led: { name: "Head light", text: "Color lights on the face and both sides: red, green, blue, yellow, white or purple.", code: 'dog.led("blue")' },
     speaker: { name: "Speaker", text: "The grilles on each side play sounds.", code: "dog.bark()" },
     battery: { name: "Battery gauge", text: "Five lights show the charge left: each one is 20%. Walking uses power; the charging dock fills it back up.", code: "dog.battery()" },
     legs: { name: "Legs and motors", text: "Each leg has three motors: two at the hip and one at the knee. You give a command; Boolean works out the steps.", code: "dog.walk(1)" },
@@ -259,6 +259,7 @@
     if (uiDone.has(key)) return;
     uiDone.add(key); store.set("ui", [...uiDone]);
     refreshObjectives();
+    if (ALL[current].steps) showNewestStep();
   }
 
   // ---------- challenges UI ----------
@@ -292,9 +293,24 @@
 
   const isUi = (o) => !!(o.ui || o.uiSome); // ticked by using the interface rather than by code
 
+  // Guided challenges (steps: true) teach one objective at a time. A step counts only once the steps
+  // before it are done, then stays ticked. Adds the steps this run completes to ui; returns how many.
+  const stepKey = (m, i) => `step:${m.id}:${i}`;
+  function tickSteps(m, run, ui) {
+    let added = 0;
+    for (const [i, o] of m.objectives.entries()) {
+      if (isUi(o)) { if (objectiveStates(m, null, ui)[i]) continue; break; }
+      if (ui.has(stepKey(m, i))) continue;
+      if (!o.test(run.r, run.code)) break;
+      ui.add(stepKey(m, i)); added++;
+    }
+    return added;
+  }
+
   // true = met, false = checked and not met, null = not checked yet
   function objectiveStates(m, run = lastRun, ui = uiDone) {
-    return m.objectives.map((o) => {
+    return m.objectives.map((o, i) => {
+      if (m.steps && !isUi(o)) return ui.has(stepKey(m, i)) ? true : null;
       if (o.ui) return o.ui.every((k) => ui.has(k)) ? true : null;
       if (o.uiSome) return o.uiSome.keys.filter((k) => ui.has(k)).length >= o.uiSome.n ? true : null;
       if (!run) return null;
@@ -302,8 +318,32 @@
     });
   }
 
+  // Steps: finished ones explain why they worked, the current one says what to do, later ones wait.
+  function renderSteps(m, states) {
+    const now = states.findIndex((s) => s !== true), newest = (now < 0 ? states.length : now) - 1;
+    $("objectives").innerHTML = m.objectives.map((o, i) => {
+      const pass = states[i] === true;
+      const body = pass ? `<details class="why"${i === newest ? " open" : ""}><summary>Why it worked</summary>${o.why}</details>` : i === now ? `<div class="how">${o.how}</div>` : "";
+      return `<li class="step ${pass ? "pass" : i === now ? "now" : "later"}"${i === now ? ' aria-current="step"' : ""}><span class="mark" aria-hidden="true">${pass ? "✓" : i + 1}</span><div class="obj-text"><span class="step-title">${o.text}${pass ? `<span class="sr-only">: done</span>` : ""}</span>${body}</div></li>`;
+    }).join("");
+  }
+  // Bring the step just finished, and the one after it, into view in the side panel.
+  function showNewestStep() {
+    const panel = $("panel-mission"), el = [...$("objectives").querySelectorAll(".pass")].pop();
+    if (el && panel.scrollHeight > panel.clientHeight) panel.scrollTop += el.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
+  }
+
+  // What the challenge taught, once it has been completed.
+  function renderRecap(m) {
+    let el = $("recap");
+    if (!el) { el = document.createElement("div"); el.id = "recap"; el.className = "recap"; $("complete").after(el); }
+    el.hidden = !(m.recap && done.has(m.id));
+    if (!el.hidden) el.innerHTML = `<h3>What you learned</h3><ul>${m.recap.map((r) => `<li>${r}</li>`).join("")}</ul><h3>Want more?</h3><p>${m.extra}</p>`;
+  }
+
   function renderObjectives(states) {
     const m = ALL[current];
+    if (m.steps) return renderSteps(m, states);
     $("objectives").innerHTML = m.objectives.length
       ? m.objectives.map((o, i) => {
           const state = states[i] === true ? "pass" : states[i] === false ? "fail" : "";
@@ -325,6 +365,7 @@
       $("complete").hidden = false;
       $("next-mission").hidden = current >= MISSIONS.length - 1;
       renderMissionPicker();
+      renderRecap(m);
     }
     return states;
   }
@@ -340,13 +381,16 @@
     lastRun = null;
     $("complete").hidden = true;
     refreshObjectives();
+    renderRecap(m);
+    document.querySelector("#panel-mission > .panel-heading").textContent = m.steps ? "Your steps" : "Objectives";
+    $("panel-mission").scrollTop = 0;
     hintsShown = 0; $("hints").innerHTML = "";
     $("hint-box").hidden = !m.hints.length;
     $("hint-btn").disabled = false;
     $("hint-btn").textContent = "Show a hint";
     if (BLOCKS) { BLOCKS.show(usesBlocks(m)); document.body.classList.toggle("blocks-mode", usesBlocks(m)); }
-    // code saved before missions were renamed still has the old first comment
-    ed().set(store.get("code:" + m.id, m.starter).replace("# Mission 1: Meet Boolean", "# Challenge 1: Meet Boolean"));
+    const saved = store.get("code:" + m.id, m.starter);
+    ed().set(m.stale?.(saved) ? m.starter : saved); // an old starter nobody edited gives way to the new one
     ed().clearMarks();
     $("save-state").textContent = "";
     $("console").innerHTML = "";
@@ -388,7 +432,7 @@
     }
     return bestD <= Math.max(1, Math.floor(word.length / 3)) ? best : null;
   }
-  const DOG_ATTRS = ["walk", "turn", "stand", "sit", "bark", "led", "distance", "camera", "imu", "position", "battery"];
+  const DOG_ATTRS = ["walk", "turn", "stand", "sit", "bark", "led", "distance", "camera", "imu", "position", "battery", "charge"];
 
   function coach(err, code) {
     const lineNo = +(err.match(/line (\d+)/) || [])[1];
@@ -409,7 +453,7 @@
     if ((m = msg.match(/'([(\[{])' was never closed/)))
       return `A bracket <code>${m[1]}</code> on line ${lineNo} has no closing partner. Every <code>(</code> needs a <code>)</code>.`;
     if (/Missing parentheses in call to 'print'/.test(msg))
-      return `In Python 3, print needs brackets: <code>print("hello")</code>.`;
+      return `In Python 3, print needs parentheses: <code>print("hello")</code>.`;
     if (/Maybe you meant '==' /.test(msg))
       return `To <i>compare</i> two values use <code>==</code> (two equals signs). A single <code>=</code> stores a value in a variable.`;
     if ((m = msg.match(/NameError: name '(\w+)' is not defined/))) {
@@ -425,9 +469,9 @@
       return `${m[1] === "Dog" ? "Boolean" : `The ${m[1].toLowerCase()}`} doesn't have a command called <code>${m[2]}</code>.${guess ? ` Did you mean <code>${guess}</code>?` : ""} Open the <b>Reference</b> tab to see every command.`;
     }
     if ((m = msg.match(/(\w+)\(\) missing \d+ required positional argument: '(\w+)'/)))
-      return `<code>${m[1]}()</code> needs a value in its brackets (${m[2]}), for example <code>dog.${m[1]}(1)</code>.`;
+      return `<code>${m[1]}()</code> needs a value in its parentheses (${m[2]}), for example <code>dog.${m[1]}(1)</code>.`;
     if (/takes \d+ positional arguments? but \d+ were given/.test(msg))
-      return `A command on line ${lineNo} was given too many values in its brackets. Check the Reference tab for how to use it.`;
+      return `A command on line ${lineNo} was given too many values in its parentheses. Check the Reference tab for how to use it.`;
     if (/can only concatenate str|unsupported operand type\(s\) for \+: 'int' and 'str'|unsupported operand type\(s\) for \+: 'float' and 'str'/.test(msg))
       return `You can't join text and a number with <code>+</code>. Use a comma instead, <code>print("Battery:", level)</code>, or an f-string, <code>print(f"Battery: {level}")</code>.`;
     if (/Collision!/.test(msg))
@@ -485,9 +529,10 @@
     });
   }
 
-  async function run() {
+  // Runs the student's program, or a lesson's example, which leaves their code and objectives alone.
+  async function run(example) {
     if (running) return;
-    const m = ALL[current], src = ed().get(), code = pythonOf(m, src);
+    const m = ALL[current], src = ed().get(), code = example ?? pythonOf(m, src);
     if (!viewer.powered) {
       log("Boolean is switched off.", "warn");
       logHtml(`<span class="coach-label">How to fix it</span> Click the glowing red <b>power button</b> on Boolean's back in the 3D view, then press Run again.`, "coach");
@@ -495,25 +540,31 @@
       return;
     }
     let prediction = null;
-    if (m.predict && !store.get("predicted:" + m.id, false) && src.trim() === m.starter.trim()) {
+    if (example === undefined && m.predict && !store.get("predicted:" + m.id, false) && src.trim() === m.starter.trim()) {
       prediction = await askPrediction(m);
       store.set("predicted:" + m.id, true);
       if (running) return;
     }
-    saveCode();
-    ed().clearMarks();
     $("console").innerHTML = "";
-    lastRun = null;
-    $("complete").hidden = true;
-    refreshObjectives();
+    if (example === undefined) {
+      saveCode();
+      ed().clearMarks();
+      lastRun = null;
+      $("complete").hidden = true;
+      refreshObjectives();
+    }
     setRunning(true);
-    log("Running main.py…", "sys");
+    log(example === undefined ? "Running main.py…" : "Running the example…", "sys");
     loadScene(m);
     const raw = await simulate(code, sceneFor(m));
     if (!running) return; // stopped while simulating
     const r = resultFor(raw);
     const finish = () => {
       setRunning(false);
+      if (example !== undefined) {
+        log(r.error || "Example finished. Your own code hasn't changed.", r.error ? "err" : "sys");
+        return;
+      }
       if (r.error) {
         log(r.error, "err");
         const tip = coach(r.error, code);
@@ -529,7 +580,15 @@
       }
       if (!m.objectives.length) return;
       lastRun = { r, code };
+      const ticked = m.steps ? tickSteps(m, lastRun, uiDone) : 0;
+      if (ticked) store.set("ui", [...uiDone]);
       const states = refreshObjectives();
+      if (m.steps) {
+        const next = m.objectives[states.findIndex((s) => s !== true)];
+        if (next) log(ticked ? `✓ Nice work! Next step: ${next.text}` : `Not there yet. You're on this step: ${next.text}`, ticked ? "ok" : "warn");
+        if (ticked) showNewestStep();
+        return;
+      }
       if ($("complete").hidden) {
         const left = states.filter((s) => s !== true).length;
         log(`${states.length - left} of ${states.length} objectives complete.${m.objectives.some((o, i) => isUi(o) && states[i] !== true) ? " Some objectives tick when you use the interface: see the list on the left." : ""}`, "warn");
@@ -559,7 +618,7 @@
     ed().set(ALL[current].starter);
     saveCode();
   };
-  $("run").onclick = run;
+  $("run").onclick = () => run();
   $("stop").onclick = stop;
   $("reset").onclick = () => { if (running) stop(); loadScene(ALL[current]); };
   $("clear-console").onclick = () => ($("console").innerHTML = "");
@@ -578,27 +637,35 @@
   }
   document.querySelectorAll('[role="tab"]').forEach((t) => (t.onclick = () => selectTab(t.id)));
 
+  // ---------- lesson examples ----------
+  $("mission-brief").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-example]");
+    if (b) run(b.previousElementSibling.textContent);
+  });
+
   // ---------- reference ----------
   function renderReference(q = "") {
     const s = q.trim().toLowerCase();
-    const items = API.filter((a) => !s || (a.sig + a.doc).toLowerCase().includes(s));
-    $("reference").innerHTML = items.length
-      ? items.map((a) => `<dt>${esc(a.sig)}</dt><dd>${esc(a.doc)}<div class="ref-ex"><code>${esc(a.ex)}</code><button class="btn btn-sm" data-insert="${esc(a.ex)}" aria-label="Insert ${esc(a.ex)} into the editor">Insert</button></div></dd>`).join("")
-      : `<dd class="muted">No commands match "${esc(q)}".</dd>`;
+    const section = (title, list) => {
+      const items = list.filter((a) => !s || (a.sig + a.doc).toLowerCase().includes(s));
+      return items.length ? `<div class="ref-head">${title}</div>` + items.map((a) => `<dt>${esc(a.sig)}</dt><dd>${esc(a.doc)}<div class="ref-ex"><code>${esc(a.ex)}</code><button class="btn btn-sm" data-insert="${esc(a.ex)}" aria-label="Insert ${esc(a.ex)} into the editor">Insert</button></div></dd>`).join("") : "";
+    };
+    $("reference").innerHTML = section("Boolean's commands", API) + section("Python basics", BASICS) || `<dd class="muted">No commands match "${esc(q)}".</dd>`;
   }
-  // Insert an example as a new line below the cursor, matching the current line's indentation.
+  // Insert an example on new lines below the cursor, matching the current line's indentation.
   $("reference").addEventListener("click", (e) => {
     const b = e.target.closest("[data-insert]");
     if (!b) return;
-    const text = b.dataset.insert;
+    let text = b.dataset.insert;
     if (editor.impl) {
       const ed = editor.impl, model = ed.getModel(), pos = ed.getPosition() || { lineNumber: model.getLineCount(), column: 1 };
       const cur = model.getLineContent(pos.lineNumber);
       const indent = cur.match(/^\s*/)[0] + (cur.trim().endsWith(":") ? "    " : "");
       const insertAt = { lineNumber: pos.lineNumber, column: model.getLineMaxColumn(pos.lineNumber) };
       const blank = cur.trim() === "";
+      text = text.replace(/\n(?=.)/g, "\n" + indent);
       ed.executeEdits("reference", [{ range: new monaco.Range(insertAt.lineNumber, blank ? 1 : insertAt.column, insertAt.lineNumber, insertAt.column), text: blank ? indent + text : "\n" + indent + text }]);
-      const line = blank ? pos.lineNumber : pos.lineNumber + 1;
+      const line = (blank ? pos.lineNumber : pos.lineNumber + 1) + text.split("\n").length - 1;
       ed.setPosition({ lineNumber: line, column: model.getLineMaxColumn(line) });
       ed.focus();
     } else {
@@ -637,21 +704,11 @@
 
   // ---------- guided tour ----------
   const TOUR = window.DOGCODE.TOUR || [
-    { title: "Meet Boolean", body: `<p>Boolean is a four-legged robot dog that you program in Python.</p><p>It walks and turns, measures distance with a <b>lidar</b>, recognises objects with a <b>camera</b>, tracks its heading with an <b>IMU</b>, reports its <b>battery</b>, and has a speaker and a head light.</p><p>This tour shows you around the coding environment. It takes about two minutes.</p>` },
-    { target: ".viewport", title: "The simulator", body: "This is Boolean in the robotics lab. When you run a program, it plays out here.<br><br>Boolean starts <b>switched off</b>: the red glowing ring on its back is the <b>power button</b>. Click it to switch Boolean on, and again to switch it off. Click any other part of Boolean to find out what it does.<br><br><b>Drag</b> to orbit, <b>scroll</b> or pinch to zoom, <b>right-drag</b> to pan." },
-    { target: ".view-toolbar", title: "Camera views", body: "<b>Follow</b> keeps Boolean in frame. <b>Overview</b> shows the whole scene. <b>Top</b> looks straight down like a map, handy for measuring with the 1 m floor grid." },
-    { target: ".hud", title: "Telemetry", body: "Live readings from Boolean: <b>T+</b> simulated time, <b>X</b> and <b>Y</b> position in metres, <b>HDG</b> degrees turned since the start, <b>POSE</b>, and <b>BAT</b> battery level." },
-    { target: "#panel-mission", title: "Challenge briefing", body: "Each challenge teaches one Python idea and gives Boolean a job to do. Read the briefing first." },
-    { target: "#objectives", title: "Objectives", body: "Your checklist. <b>Interface</b> objectives tick as soon as you do them. <b>Code</b> objectives are checked each time you press Run. Finish them all to complete the challenge." },
-    { target: "#hint-box", title: "Hints", body: "Stuck? Reveal one hint at a time. Have a go first: each hint gives a little more away." },
-    { target: "#editor", title: "Code editor", body: "Write your Python here. Type <code>dog.</code> to see every command Boolean knows. Your code saves automatically in this browser." },
-    { target: "#run", title: "Run", body: "Runs your program in the simulator. Shortcut: <b>Ctrl + Enter</b> (or <b>Cmd + Enter</b> on a Mac)." },
-    { target: ".run-controls", title: "Stop, Reset and speed", body: "<b>Stop</b> ends a run early. <b>Reset</b> puts Boolean back at the start. The speed menu replays a run slower or faster." },
-    { target: ".console", title: "Console", body: "Anything you <code>print()</code> appears here, with the simulated time it happened. If something goes wrong the error appears here in red, and the line is underlined in the editor." },
-    { target: "#tab-reference", title: "Reference", body: "Every command Boolean understands, with an example. Use the search box to find one quickly." },
-    { target: "#tab-missions", title: "All challenges", body: "Jump to any challenge. Completed challenges get a ✓." },
-    { target: ".file-controls", title: "Files and the tour", body: "<b>Save .py</b> downloads your code so you can hand it in. <b>Open .py</b> loads a file back. <b>Tour</b> replays this walkthrough any time." },
-    { title: "You're ready", body: "<p>Now complete Challenge 1's objectives:</p><ol><li>Switch Boolean on with the power button on its back.</li><li>Click three of Boolean's parts to inspect them.</li><li>Look around with the camera buttons and search the Reference for <code>battery</code>.</li><li>Follow the numbered steps in the code, then press <b>Run</b>.</li></ol>" },
+    { title: "Meet Boolean", body: `<p>Boolean is a robot dog, and you're going to program it in <b>Python</b>, a language used by real engineers.</p><p>You don't need to know anything yet. Here are the four things you'll use. It takes less than a minute.</p>` },
+    { target: "#panel-mission", title: "1. Your instructions", body: "Read this side first. It teaches you what you need, then tells you what to do. Stuck? There are <b>hints</b> at the bottom, and the <b>Reference</b> tab explains every command." },
+    { target: "#editor", title: "2. Your code", body: "This is where you type Python. Everything you write saves by itself in this browser." },
+    { target: ".run-controls", title: "3. Run it", body: "<b>Run</b> makes Boolean follow your code. <b>Stop</b> ends it early, and <b>Reset</b> puts Boolean back at the start. Messages from your program show up in the <b>Console</b> under your code." },
+    { target: ".viewport", title: "4. Watch Boolean", body: "<b>Drag</b> to look around and <b>scroll</b> to zoom. The <b>red ring</b> on Boolean's back is the power button. That's your first step, so go ahead and find it!" },
   ];
   let tour = null;
 
@@ -769,9 +826,21 @@
         const r = resultFor(await simulate(pythonOf(m, code), sceneFor(m)));
         // a finished solution assumes every interface step was done; a starter assumes none were
         const ui = new Set(want ? m.objectives.flatMap((o) => o.ui || o.uiSome?.keys || []) : []);
+        for (const c of (want && m.earlierRuns) || []) tickSteps(m, { r: resultFor(await simulate(c, sceneFor(m))), code: c }, ui);
+        if (m.steps) tickSteps(m, { r, code }, ui);
         const states = objectiveStates(m, { r, code: pythonOf(m, code) }, ui);
         const ok = !r.error && states.every((s) => s === true);
         if (ok !== want) fails.push(`${m.id} ${label}: ${want ? "should pass" : "should not pass"}${r.error ? ` (${r.error})` : ""} ${want ? JSON.stringify(states) : ""}`);
+      }
+    }
+    // every lesson example must run cleanly, and must not complete the challenge by itself
+    for (const m of MISSIONS) {
+      const brief = document.createElement("div"); brief.innerHTML = m.brief;
+      for (const [n, pre] of [...brief.querySelectorAll(".example pre")].entries()) {
+        const code = pre.textContent, r = resultFor(await simulate(code, sceneFor(m)));
+        if (r.error) fails.push(`${m.id} example ${n + 1}: ${r.error}`);
+        const ui = new Set(m.objectives.flatMap((o) => o.ui || []));
+        if (objectiveStates(m, { r, code }, ui).every((s) => s === true)) fails.push(`${m.id} example ${n + 1} is the answer`);
       }
     }
     const sb = resultFor(await simulate(pythonOf(SANDBOX, SANDBOX.starter), sceneFor(SANDBOX)));
