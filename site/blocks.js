@@ -12,7 +12,7 @@
   const stmt = (type, message0, colour, args0, tooltip) => ({ type, message0, args0, colour, tooltip, previousStatement: null, nextStatement: null, inputsInline: true });
   const numIn = (name) => [{ type: "input_value", name, check: "Number" }];
   Blockly.common.defineBlocksWithJsonArray([
-    stmt("dog_walk", "walk %1 metres", MOVE, numIn("METERS"), "Walk forward. Negative numbers walk backward."),
+    stmt("dog_walk", "walk %1 meters", MOVE, numIn("METERS"), "Walk forward. Negative numbers walk backward."),
     stmt("dog_turn", "turn %1 degrees", MOVE, numIn("DEGREES"), "Turn on the spot. Positive turns left, negative turns right."),
     stmt("dog_stand", "stand up", MOVE, [], "Boolean must be standing to walk or turn."),
     stmt("dog_sit", "sit down", MOVE, [], "Sit down."),
@@ -20,7 +20,7 @@
     stmt("dog_led", "head light %1", ACT, [{ type: "field_dropdown", name: "COLOR", options: ["green", "red", "blue", "yellow", "white", "purple", "off"].map((c) => [c, c]) }], "Set the head light colour."),
     stmt("dog_wait", "wait %1 seconds", ACT, numIn("SECONDS"), "Wait before the next block."),
     stmt("dog_charge", "charge battery", ACT, [], "Charge to 100%. Only works on the charging dock."),
-    { type: "dog_distance", message0: "lidar distance", output: "Number", colour: SENSE, tooltip: "Metres to the nearest obstacle straight ahead, up to 5." },
+    { type: "dog_distance", message0: "lidar distance", output: "Number", colour: SENSE, tooltip: "Meters to the nearest obstacle straight ahead, up to 5." },
     { type: "dog_battery", message0: "battery %", output: "Number", colour: SENSE, tooltip: "Battery level in percent." },
   ]);
 
@@ -64,11 +64,11 @@
   const parse = (json) => { try { return JSON.parse(json); } catch { return {}; } };
   const toPython = (ws) => py.workspaceToCode(ws);
 
-  let ws = null, errLine = 0;
+  let ws = null, errLine = 0, errCode = "";
   const api = (window.DOGBLOCKS = {
     onChange: null,
     get: () => JSON.stringify(Blockly.serialization.workspaces.save(ws)),
-    set(json) { Blockly.serialization.workspaces.load(parse(json), ws); errLine = 0; render(); },
+    set(json) { Blockly.serialization.workspaces.load(parse(json), ws); ws.scroll(0, 0); errLine = 0; render(); },
     python: () => toPython(ws),
     // Python for saved blocks, without drawing them (self-test, teacher key)
     toPython(json) {
@@ -78,11 +78,11 @@
       w.dispose();
       return code;
     },
-    markError(line) { errLine = line || 0; render(); $("py-preview").querySelector(".err")?.scrollIntoView({ block: "nearest" }); },
+    markError(line) { errLine = line || 0; errCode = api.python(); render(); $("py-preview").querySelector(".err")?.scrollIntoView({ block: "nearest" }); },
     clearMarks() { if (errLine) { errLine = 0; render(); } },
     // Block missions show the blocks and their Python; Python missions show the text editor.
     show(blocks) {
-      $("blocks-area").hidden = !blocks;
+      $("blockly").hidden = $("py-pane").hidden = !blocks;
       $("editor").hidden = blocks;
       $("file-tab").textContent = blocks ? "Blocks" : "main.py";
       if (blocks) Blockly.svgResize(ws);
@@ -124,12 +124,14 @@
   if ($("blockly")) {
     ws = Blockly.inject($("blockly"), {
       ...OPTIONS, toolbox: TOOLBOX, trashcan: true,
+      horizontalLayout: true, toolboxPosition: "end", // menus open upward from the bottom, so they don't cover the code
       zoom: { controls: true, wheel: false, startScale: 0.8 },
       move: { scrollbars: true, drag: true, wheel: true },
     });
     ws.addChangeListener((e) => {
       if (e.isUiEvent) return;
-      errLine = 0; render();
+      if (api.python() !== errCode) errLine = 0; // moving a block without changing the program keeps the highlight
+      render();
       api.onChange?.();
     });
     new ResizeObserver(() => Blockly.svgResize(ws)).observe($("blockly"));

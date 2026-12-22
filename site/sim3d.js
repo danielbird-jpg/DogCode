@@ -500,7 +500,11 @@
       this.mode = mode;
       const cam = this.camera, [w, d] = this.def.size;
       if (mode === "overview") { cam.setTarget(new B.Vector3(w / 2, 0, d / 2)); cam.alpha = -Math.PI / 2 - 0.35; cam.beta = 0.82; cam.radius = Math.max(w, d) * 1.3; }
-      else if (mode === "top") { cam.setTarget(new B.Vector3(w / 2, 0, d / 2)); cam.alpha = -Math.PI / 2; cam.beta = 0.0001; cam.radius = Math.max(w, d * 1.4) * 1.05; }
+      else if (mode === "top") {
+        cam.setTarget(new B.Vector3(w / 2, 0, d / 2)); cam.alpha = -Math.PI / 2; cam.beta = 0.0001;
+        // far enough back that the whole floor fits the panel's width, even in a tall, narrow panel
+        cam.radius = Math.max(w, d * 1.4, w / this.engine.getAspectRatio(cam) / (2 * Math.tan(cam.fov / 2))) * 1.05;
+      }
       else {
         // start behind the dog, slightly to one side, so shelves and walls don't hide it
         const st = this.state || this.startState(this.def);

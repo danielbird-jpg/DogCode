@@ -38,8 +38,9 @@
       id: "wake", title: "Wake up, Boolean", scene: "lab", concept: "blocks run in order", badge: "Wake Up",
       start: { x: 1.5, y: 3, h: 0, pose: "sit" },
       brief: `<p>This is <b>Boolean</b>, your robot dog. Boolean is sitting in the robotics lab, waiting for a program.</p>
-<p>Drag blocks out of the menu on the left of the block area and snap them together under each other. Press <b>Run</b> and Boolean does each block in turn, <b>from top to bottom</b>.</p>
-<p>Watch the <b>Python</b> panel next to your blocks: every block is one line of real Python code. That's the language you'll type by the end of this course.</p>`,
+<p>Click a menu under the block area, like <b>Move</b> or <b>Actions</b>. Drag blocks out and snap them together under each other. Press <b>Run</b> and Boolean does each block in turn, <b>from top to bottom</b>.</p>
+<p>Watch the <b>Python</b> panel below your blocks: every block is one line of real Python code. That's the language you'll type by the end of this course.</p>
+<p class="aside"><b>How big is the floor?</b> Robots measure in <b>meters</b> (m). One meter is a little more than 3 feet, or about one big step. The dark lines on the floor make big squares: <b>1 big square = 1 meter</b>. The faint lines cut each square in half, so they show 0.5 m.</p>`,
       objectives: [
         { text: "Make Boolean stand up", test: (r) => r.final.pose === "stand" },
         { text: "Turn the head light <b>green</b>", test: (r) => r.final.led === "green" },
@@ -58,13 +59,13 @@
       start: { x: 1, y: 3, h: 0, battery: 18 },
       objects: [{ kind: "dock", x: 4, y: 3 }], zones: [{ name: "dock", label: "Dock", x: 4, y: 3, r: 0.25 }],
       brief: `<p>Boolean's battery is low: only one gauge light on its back is on. Walk Boolean onto the charging dock and charge it up.</p>
-<p>The number in a <b>walk</b> block is how many <b>metres</b> to walk. Click it to change it. The floor grid lines are 1 m apart.</p>
+<p>The number in a <b>walk</b> block is how many <b>meters</b> to walk. Click it to change it. Remember: <b>1 big floor square = 1 meter</b>.</p>
 <p>Once Boolean is on the dock, the <b>charge battery</b> block fills it to 100%.</p>`,
       objectives: [
         { text: "Stop on the charging dock", test: (r) => Math.hypot(r.final.x - 4, r.final.y - 3) <= 0.25 },
         { text: "Charge Boolean to 100%", test: (r) => r.final.battery === 100 && r.events.some((e) => e.kind === "charge") },
       ],
-      hints: ["Count the grid squares between Boolean and the dock. Try the Top camera view.", "Walk 3 metres, then add 'charge battery' from the Actions menu."],
+      hints: ["Use the Top camera view. Count the big squares from Boolean to the dock.", "Walk 3 meters, then add 'charge battery' from the Actions menu."],
       starter: program(walk(1)),
       solution: program(walk(3), charge()),
     },
@@ -159,11 +160,11 @@
 dog.walk(2)
 
 # Your turn. Type one command per line:
-#   turn left 90 degrees, walk 3 metres,
+#   turn left 90 degrees, walk 3 meters,
 #   then print("Arrived")
 `,
       solution: `dog.walk(2)\ndog.turn(90)\ndog.walk(3)\nprint("Arrived")\n`,
-      predict: { q: "What will Boolean do when you run the starter code?", options: ["Walk 2 m and stop", "Walk all the way to Bay B", "Nothing: it's only notes"], answer: 0, explain: "Python skips the # notes but runs dog.walk(2), so Boolean walks 2 metres and stops." },
+      predict: { q: "What will Boolean do when you run the starter code?", options: ["Walk 2 m and stop", "Walk all the way to Bay B", "Nothing: it's only notes"], answer: 0, explain: "Python skips the # notes but runs dog.walk(2), so Boolean walks 2 meters and stops." },
     },
     {
       id: "py-patrol", title: "Python: patrol with barks", scene: "lab", concept: "for loops in Python", badge: "Python Loops",

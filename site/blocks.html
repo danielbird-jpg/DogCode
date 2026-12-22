@@ -14,9 +14,14 @@
     .workspace { grid-template-columns: 320px minmax(0, 1.3fr) minmax(0, 1fr); }
     .editor-slot { display: grid; min-height: 0; }
     .editor-slot > * { grid-area: 1 / 1; min-height: 0; }
-    .blocks-area { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 34%); min-height: 0; }
-    #blockly { min-height: 0; min-width: 0; }
-    .py-pane { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--border); background: var(--console-bg); }
+    #blockly { min-width: 0; }
+    /* the menus sit in a row under the code, and their blocks slide up from there */
+    .blocklyToolboxDiv { display: flex; border-top: 1px solid var(--border); }
+    .blocklyToolboxDiv .blocklyToolboxCategory { padding: 4px 10px; margin: 0; height: auto; }
+    .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+    .lower .console { grid-column: 2; }
+    .lower .py-pane[hidden] + .console { grid-column: 1 / -1; }
+    .py-pane { display: flex; flex-direction: column; min-height: 0; border-top: 1px solid var(--border); border-right: 1px solid var(--border); background: var(--console-bg); }
     .py-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 8px 4px 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 1px solid var(--border); }
     .py-head .btn { text-transform: none; letter-spacing: 0; }
     #py-preview { flex: 1; margin: 0; border: 0; border-radius: 0; background: none; overflow: auto; counter-reset: ln; padding: 8px 8px 8px 0; }
@@ -26,8 +31,13 @@
     #py-preview .empty { color: var(--muted); white-space: normal; }
     #py-preview .err { background: color-mix(in srgb, var(--danger) 18%, transparent); }
     .blocks-mode [data-insert] { display: none; }
-    @media (max-width: 1280px) { .workspace { grid-template-columns: 300px minmax(0, 1fr); } }
-    @media (max-width: 820px) { .blocks-area { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 30%; } .py-pane { border-left: 0; border-top: 1px solid var(--border); } }
+    /* stay side by side on small laptops: stacked, the block area is too short to show code above an open menu */
+    @media (min-width: 821px) and (max-width: 1280px) {
+      .workspace { grid-template-columns: 250px minmax(0, 1.4fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+      .sidebar, .code-area, .viewport { grid-column: auto; grid-row: auto; }
+      .code-area { border-top: 0; }
+    }
+    @media (min-width: 821px) and (max-width: 1100px) { .scene-name { display: none; } }
   </style>
 </head>
 <body>
@@ -108,20 +118,20 @@
       <div class="editor-tabs"><span class="file-tab" id="file-tab">Blocks</span><span id="save-state" class="muted"></span><button id="restore" class="btn btn-ghost btn-sm" title="Replace your code with this mission's starter code">Restore starter</button></div>
       <div class="editor-slot">
         <div id="editor" class="editor" hidden></div>
-        <div id="blocks-area" class="blocks-area">
-          <div id="blockly" aria-label="Block area: drag blocks from the menu and snap them together"></div>
-          <div class="py-pane">
-            <div class="py-head"><span>Python</span><button id="open-python" class="btn btn-ghost btn-sm" title="Open this Python in DogCode's Free play, where you can type it">Open in Python ↗</button></div>
-            <pre id="py-preview" aria-label="The Python your blocks make" aria-live="polite"></pre>
-          </div>
-        </div>
+        <div id="blockly" aria-label="Block area: drag blocks from the menus below and snap them together"></div>
       </div>
-      <div class="console">
-        <div class="console-head">
-          <span>Console</span>
-          <button id="clear-console" class="btn btn-ghost btn-sm">Clear</button>
+      <div class="lower">
+        <div id="py-pane" class="py-pane">
+          <div class="py-head"><span>Python</span><button id="open-python" class="btn btn-ghost btn-sm" title="Open this Python in DogCode's Free play, where you can type it">Open in Python ↗</button></div>
+          <pre id="py-preview" aria-label="The Python your blocks make" aria-live="polite"></pre>
         </div>
-        <div id="console" class="console-body" role="log" aria-live="polite"></div>
+        <div class="console">
+          <div class="console-head">
+            <span>Console</span>
+            <button id="clear-console" class="btn btn-ghost btn-sm">Clear</button>
+          </div>
+          <div id="console" class="console-body" role="log" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 
