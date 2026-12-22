@@ -17,7 +17,7 @@
     stmt("dog_stand", "stand up", MOVE, [], "Boolean must be standing to walk or turn."),
     stmt("dog_sit", "sit down", MOVE, [], "Sit down."),
     stmt("dog_bark", "bark", ACT, [], "Bark on the speaker."),
-    stmt("dog_led", "head light %1", ACT, [{ type: "field_dropdown", name: "COLOR", options: ["green", "red", "blue", "yellow", "white", "purple", "off"].map((c) => [c, c]) }], "Set the head light colour."),
+    stmt("dog_led", "head light %1", ACT, [{ type: "field_dropdown", name: "COLOR", options: ["green", "red", "blue", "yellow", "white", "purple", "off"].map((c) => [c, c]) }], "Set the head light color."),
     stmt("dog_wait", "wait %1 seconds", ACT, numIn("SECONDS"), "Wait before the next block."),
     stmt("dog_charge", "charge battery", ACT, [], "Charge to 100%. Only works on the charging dock."),
     { type: "dog_distance", message0: "lidar distance", output: "Number", colour: SENSE, tooltip: "Meters to the nearest obstacle straight ahead, up to 5." },
@@ -87,14 +87,15 @@
       $("file-tab").textContent = blocks ? "Blocks" : "main.py";
       if (blocks) Blockly.svgResize(ws);
     },
-    // A read-only picture of saved blocks, sized to fit (teacher key).
+    // A read-only picture of saved blocks, sized to fit (lessons and teacher key).
     view(el, json) {
       const w = Blockly.inject(el, { ...OPTIONS, readOnly: true, scrollbars: false, zoom: { startScale: 0.7 } });
       Blockly.serialization.workspaces.load(parse(json), w);
       const box = w.getBlocksBoundingBox();
+      w.setScale(Math.min(0.7, (el.clientWidth - 24) / (box.right - box.left)));
       el.style.height = `${Math.ceil((box.bottom - box.top) * w.scale) + 24}px`;
       Blockly.svgResize(w);
-      w.scroll(16, 12 - box.top * w.scale);
+      w.scroll(12 - box.left * w.scale, 12 - box.top * w.scale);
       return w;
     },
   });

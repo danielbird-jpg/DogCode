@@ -49,6 +49,20 @@
   <rect x="119" y="68" width="22" height="34" rx="6" fill="var(--surface-3)" stroke="var(--muted)"/><circle cx="130" cy="74" r="4" fill="var(--accent)"/>
   <g fill="var(--text)" font-size="11.5" font-family="var(--mono)" text-anchor="middle"><text x="130" y="18">facing</text><text x="36" y="80">turn(90)</text><text x="36" y="96">left</text><text x="224" y="80">turn(-90)</text><text x="224" y="96">right</text><text x="130" y="158">turn(180) back</text></g></svg>`;
 
+  const EXPLORE = `<details class="spec"><summary>Explore Boolean's parts (optional)</summary>
+  <p class="muted">Click a part on Boolean in the 3D view, or a name below, to see what it does.</p>
+  <dl>
+    <dt><button data-inspect="power">Power button</button></dt><dd>Switches Boolean on and off</dd>
+    <dt><button data-inspect="legs">Legs</button></dt><dd>Walk, turn, sit and stand</dd>
+    <dt><button data-inspect="led">Head light</button></dt><dd>Shines in six colors</dd>
+    <dt><button data-inspect="speaker">Speaker</button></dt><dd>Barks</dd>
+    <dt><button data-inspect="battery">Battery</button></dt><dd>Five lights, 20% each</dd>
+    <dt><button data-inspect="lidar">Lidar</button></dt><dd>Measures how far away things are</dd>
+    <dt><button data-inspect="camera">Camera</button></dt><dd>Recognizes objects</dd>
+    <dt><button data-inspect="body">IMU</button></dt><dd>Knows which way Boolean has turned</dd>
+  </dl>
+</details>`;
+
   // A challenge's brief teaches first (Learn), then sets the job (Your challenge). Its examples never
   // meet the objectives themselves. hints go nudge -> idea -> partly finished code. recap and extra
   // show once the challenge is done. Challenge 1 has steps: its objectives are taught and ticked one
@@ -61,19 +75,7 @@
       objects: [{ kind: "ball", x: 4.5, y: 2.2, r: 0.1 }],
       brief: `<p>This is <b>Boolean</b>, your robot dog. Boolean only does what your code says, so let's write some.</p>
 <p>Never coded before? Good. Take <b>one step at a time</b>. Each step shows you what to do, then explains why it worked.</p>
-<details class="spec"><summary>Explore Boolean's parts (optional)</summary>
-  <p class="muted">Click a part on Boolean in the 3D view, or a name below, to see what it does.</p>
-  <dl>
-    <dt><button data-inspect="power">Power button</button></dt><dd>Switches Boolean on and off</dd>
-    <dt><button data-inspect="legs">Legs</button></dt><dd>Walk, turn, sit and stand</dd>
-    <dt><button data-inspect="led">Head light</button></dt><dd>Shines in six colors</dd>
-    <dt><button data-inspect="speaker">Speaker</button></dt><dd>Barks</dd>
-    <dt><button data-inspect="battery">Battery</button></dt><dd>Five lights, 20% each</dd>
-    <dt><button data-inspect="lidar">Lidar</button></dt><dd>Measures how far away things are</dd>
-    <dt><button data-inspect="camera">Camera</button></dt><dd>Recognizes objects</dd>
-    <dt><button data-inspect="body">IMU</button></dt><dd>Knows which way Boolean has turned</dd>
-  </dl>
-</details>`,
+${EXPLORE}`,
       objectives: [
         { text: "Switch Boolean on", ui: ["power"],
           how: `<p>Boolean is asleep. In the 3D view, click the <b>glowing red ring</b> on Boolean's back.</p>`,
@@ -463,5 +465,5 @@ ${head("Your challenge")}
     { sig: 'f"text {variable}"', doc: "F-string: drop variables into a sentence. The f goes before the quotes.", ex: 'print(f"Battery: {dog.battery()}%")' },
   ];
 
-  window.DOGCODE = { SCENES, MISSIONS, SANDBOX, API, BASICS, sceneFor };
+  window.DOGCODE = { SCENES, MISSIONS, SANDBOX, API, BASICS, sceneFor, lesson: { head, ex, parts, TURNS, EXPLORE } };
 })();

@@ -206,8 +206,8 @@ details.spec[open] > summary { margin-bottom: 8px; }
 .step.later { background: none; color: var(--muted); }
 .step-title { font-weight: 600; }
 .step.later .step-title { font-weight: 400; }
-.step p, .step ul { margin: 8px 0 0; }
-.step ul { padding-left: 18px; }
+.step p, .step ul, .step ol { margin: 8px 0 0; }
+.step ul, .step ol { padding-left: 18px; }
 .step .parts { margin: 8px 0; }
 .step pre { white-space: pre-wrap; }
 .why { margin-top: 6px; }
@@ -219,3 +219,8 @@ details.spec[open] > summary { margin-bottom: 8px; }
 .ref-head { font-weight: 600; margin: 22px 0 0; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
 .ref-head:first-child { margin-top: 0; }
 .ref-ex code { white-space: pre; overflow-x: auto; }
+.ex-blocks { min-height: 40px; margin: 8px 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; pointer-events: none; }
+.example .ex-blocks { margin: 0 0 6px; }
+.ex-py { margin-top: 6px; }
+.ex-py summary { cursor: pointer; font-size: 13px; color: var(--accent); }
+.ex-py pre { margin: 6px 0 0; }

@@ -326,7 +326,23 @@
       const body = pass ? `<details class="why"${i === newest ? " open" : ""}><summary>Why it worked</summary>${o.why}</details>` : i === now ? `<div class="how">${o.how}</div>` : "";
       return `<li class="step ${pass ? "pass" : i === now ? "now" : "later"}"${i === now ? ' aria-current="step"' : ""}><span class="mark" aria-hidden="true">${pass ? "✓" : i + 1}</span><div class="obj-text"><span class="step-title">${o.text}${pass ? `<span class="sr-only">: done</span>` : ""}</span>${body}</div></li>`;
     }).join("");
+    drawBlocks();
   }
+  // Draw the block pictures in a lesson (blocks.html). Ones in a hidden tab wait until it opens.
+  let pictures = [];
+  function drawBlocks() {
+    if (!BLOCKS) return;
+    pictures = pictures.filter((w) => w.getInjectionDiv().isConnected || w.dispose());
+    for (const el of document.querySelectorAll("[data-blocks]:empty")) {
+      if (!el.clientWidth) continue;
+      pictures.push(BLOCKS.view(el, el.dataset.blocks));
+      const pre = el.parentElement.querySelector(".ex-py pre");
+      if (pre) pre.textContent = BLOCKS.toPython(el.dataset.blocks).trim();
+    }
+  }
+  // The Python in a lesson's example, whether it is shown as text or as blocks.
+  const exampleCode = (el) => { const x = el.firstElementChild; return x.dataset.blocks ? BLOCKS.toPython(x.dataset.blocks) : x.textContent; };
+
   // Bring the step just finished, and the one after it, into view in the side panel.
   function showNewestStep() {
     const panel = $("panel-mission"), el = [...$("objectives").querySelectorAll(".pass")].pop();
@@ -377,6 +393,7 @@
     $("mission-meta").textContent = m === SANDBOX ? "Sandbox" : `${missionLabel(m, i)} · ${m.concept}`;
     $("mission-title").textContent = m.title;
     $("mission-brief").innerHTML = m.brief;
+    drawBlocks();
     $("tour-btn").hidden = !m.tour;
     lastRun = null;
     $("complete").hidden = true;
@@ -481,7 +498,7 @@
     if (/only works when Boolean is standing on the charging dock/.test(msg))
       return `Walk Boolean onto the charging dock first, then call <code>dog.charge()</code>.`;
     if (/is sitting/.test(msg))
-      return `Add <code>dog.stand()</code> before any walking or turning.`;
+      return usesBlocks(ALL[current]) ? `Boolean can't walk or turn while sitting. Put the <b>stand up</b> block first.` : `Add <code>dog.stand()</code> before any walking or turning.`;
     if (/ran for too long|reached 10 minutes/.test(msg))
       return `Check your <code>while</code> loops: the condition must become False at some point, usually because Boolean moves or a variable changes inside the loop.`;
     if (/ZeroDivisionError/.test(msg)) return `You divided by zero, which has no answer. Check the number after the <code>/</code>.`;
@@ -634,13 +651,14 @@
       t.setAttribute("aria-selected", String(on));
       $(t.getAttribute("aria-controls")).hidden = !on;
     });
+    drawBlocks();
   }
   document.querySelectorAll('[role="tab"]').forEach((t) => (t.onclick = () => selectTab(t.id)));
 
   // ---------- lesson examples ----------
   $("mission-brief").addEventListener("click", (e) => {
     const b = e.target.closest("[data-example]");
-    if (b) run(b.previousElementSibling.textContent);
+    if (b) run(exampleCode(b.parentElement));
   });
 
   // ---------- reference ----------
@@ -826,8 +844,8 @@
         const r = resultFor(await simulate(pythonOf(m, code), sceneFor(m)));
         // a finished solution assumes every interface step was done; a starter assumes none were
         const ui = new Set(want ? m.objectives.flatMap((o) => o.ui || o.uiSome?.keys || []) : []);
-        for (const c of (want && m.earlierRuns) || []) tickSteps(m, { r: resultFor(await simulate(c, sceneFor(m))), code: c }, ui);
-        if (m.steps) tickSteps(m, { r, code }, ui);
+        for (const c of (want && m.earlierRuns) || []) tickSteps(m, { r: resultFor(await simulate(pythonOf(m, c), sceneFor(m))), code: pythonOf(m, c) }, ui);
+        if (m.steps) tickSteps(m, { r, code: pythonOf(m, code) }, ui);
         const states = objectiveStates(m, { r, code: pythonOf(m, code) }, ui);
         const ok = !r.error && states.every((s) => s === true);
         if (ok !== want) fails.push(`${m.id} ${label}: ${want ? "should pass" : "should not pass"}${r.error ? ` (${r.error})` : ""} ${want ? JSON.stringify(states) : ""}`);
@@ -836,8 +854,8 @@
     // every lesson example must run cleanly, and must not complete the challenge by itself
     for (const m of MISSIONS) {
       const brief = document.createElement("div"); brief.innerHTML = m.brief;
-      for (const [n, pre] of [...brief.querySelectorAll(".example pre")].entries()) {
-        const code = pre.textContent, r = resultFor(await simulate(code, sceneFor(m)));
+      for (const [n, el] of [...brief.querySelectorAll(".example")].entries()) {
+        const code = exampleCode(el), r = resultFor(await simulate(code, sceneFor(m)));
         if (r.error) fails.push(`${m.id} example ${n + 1}: ${r.error}`);
         const ui = new Set(m.objectives.flatMap((o) => o.ui || []));
         if (objectiveStates(m, { r, code }, ui).every((s) => s === true)) fails.push(`${m.id} example ${n + 1} is the answer`);

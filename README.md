@@ -37,8 +37,8 @@ Progress and code are saved in the student's browser.
 
 `blocks.html` is a block-based version for students who are new to coding (grades 6–8). They build programs from Blockly blocks, see the Python each block makes, and then type Python themselves. It uses the same simulator, console, objectives and badges as DogCode.
 
-- **8 challenges:** six built with blocks, then two typed in Python:
-  1. Wake up, Boolean: blocks run in order
+- **8 challenges:** six built with blocks, then two typed in Python, each a self-paced lesson in the same shape as DogCode's (Learn, Your challenge, three hints, recap, extra):
+  1. Wake up, Boolean: your first program, one guided step at a time
   2. Charge up: numbers in blocks
   3. Turn the corner: turning left and right
   4. Square patrol: repeat loops
@@ -46,12 +46,13 @@ Progress and code are saved in the student's browser.
   6. Walk until close: repeat until
   7. Python: your first lines (the Turn the corner route, typed)
   8. Python: patrol with barks (a `for` loop, typed)
-- **Walkthrough:** a 15-step tour of the page opens on a student's first visit. The **Tour** button replays it.
+- **Block examples:** lessons show pictures of blocks that students can run without changing their own, with a *See it in Python* view of each.
+- **Walkthrough:** a short tour of the page opens on a student's first visit. The **Tour** button replays it.
 - **Block menus along the bottom** open upward, so students can see their code while they pick a block.
 - **Live Python panel** below the blocks, with line numbers that match error messages. The line that caused an error is highlighted.
 - **Open in Python** copies the blocks' Python into DogCode's Free play and opens DogCode. Students who already have their own code in Free play are asked before it is replaced.
 - **Save .py** downloads the Python the blocks make.
-- **Teacher key** (`blocks-answers.html`): objectives, each solution as blocks and as Python, and hints. Not linked from the student page.
+- **Teacher key** (`blocks-answers.html`): objectives, each solution as blocks and as Python, hints, takeaways and extras. Not linked from the student page.
 - **Certificate:** `certificate.html?blocks` after all eight challenges.
 
 DogCode and DogCodeBlocks link to each other in the top bar. Blocks progress is saved separately (`dogblocks1:` in localStorage). Challenges are in `blocks-missions.js`; the blocks, their Python and the block editor are in `blocks.js`. Blockly 11.2.1 loads from unpkg. Add `?selftest` to `blocks.html` to check every challenge's solution and starter.
